@@ -374,7 +374,11 @@ prova('S07: filtri, elenco vuoto, ritorno dal dettaglio', async (t) => {
   await t.apri('#/storico')
   await t.foto('s07')
   await t.tocca('Filtra per stato')
-  await t.spunta('Respinta')
+  // Si tocca tutto il riquadro, anche lontano dalla casella e dal testo.
+  const voce = await t.p.getByRole('dialog').locator('.checkbox__content').nth(2).boundingBox()
+  uguale(voce.width > 340 && voce.height >= 48, true, `area di tocco ${voce.width} x ${voce.height}`)
+  await t.p.touchscreen.tap(voce.x + voce.width / 2, voce.y + 4)
+  await t.p.waitForTimeout(200)
   await t.foto('s07-filtro')
   await t.tocca('Mostra 1 richiesta')
   await t.tocca(/^Ferie, 24-26 marzo/, 'link')
@@ -417,14 +421,15 @@ prova('giorno: cambiando mese il foglio non cambia altezza e le frecce restano f
   await t.apri('?caso=10')
   await t.tocca(/^Giorno/)
   const misura = async () => {
-    const [foglio, freccia] = await Promise.all([t.p.getByRole('dialog').boundingBox(), t.p.locator('.calendar__nav-button[slot=next]').boundingBox()])
-    return [foglio.height, freccia.y].map(Math.round).join(', ')
+    const [foglio, testata] = await Promise.all([t.p.getByRole('dialog').boundingBox(), t.p.locator('.calendar__header').boundingBox()])
+    return [foglio.height, testata.y]
   }
   const gennaio = await misura()
   for (let i = 0; i < 8; i++) {
     await t.p.locator('.calendar__nav-button[slot=next]').tap()
     await t.p.waitForTimeout(100)
-    uguale(await misura(), gennaio, `altezza e frecce dopo ${i + 1} mesi`)
+    const [alto, y] = await misura()
+    uguale(Math.abs(alto - gennaio[0]) < 1 && Math.abs(y - gennaio[1]) < 1, true, `foglio alto ${alto} e frecce a ${y} dopo ${i + 1} mesi, prima ${gennaio}`)
   }
 })
 

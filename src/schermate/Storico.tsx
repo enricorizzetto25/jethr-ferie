@@ -145,14 +145,14 @@ function Filtro({ nome, valori, scelti, conta, applica }: PropsFiltro) {
           </Button>
         }
       >
-        <CheckboxGroup aria-label={TITOLI[nome]} value={prova} onChange={imposta} className="gap-0 rounded-2xl py-1 shadow-surface">
+        <CheckboxGroup aria-label={TITOLI[nome]} value={prova} onChange={imposta} className="scelte">
           {valori.map((v) => (
-            <Checkbox key={v} value={v} className="w-full">
-              <Checkbox.Content className="flex min-h-12 w-full items-center gap-3 px-4">
+            <Checkbox key={v} value={v}>
+              <Checkbox.Content>
+                {nome === 'stato' ? <StatusChip stato={v as Stato} /> : nomeValore(nome, v)}
                 <Checkbox.Control>
                   <Checkbox.Indicator />
                 </Checkbox.Control>
-                {nome === 'stato' ? <StatusChip stato={v as Stato} /> : <span className="text-base">{nomeValore(nome, v)}</span>}
               </Checkbox.Content>
             </Checkbox>
           ))}

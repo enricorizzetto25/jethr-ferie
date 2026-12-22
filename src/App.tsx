@@ -103,6 +103,7 @@ export function App() {
 
   useEffect(() => {
     document.documentElement.style.setProperty('--scala-testo', String(testo / 100))
+    document.documentElement.toggleAttribute('data-testo-grande', testo > 130)
   }, [testo])
 
   return (

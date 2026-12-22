@@ -213,6 +213,13 @@
 .drawer__body {
   color: var(--foreground);
 }
+/* Con il testo grande il foglio può salire fin quasi in cima: meno da scorrere. */
+[data-testo-grande] .drawer__content .drawer__dialog {
+  max-height: 94dvh;
+}
+[data-testo-grande] .drawer__header p {
+  line-height: 1.3;
+}
 /* Senza pulsanti in fondo il contenuto arriva al bordo: una riga a metà dice che si scorre. */
 .drawer__dialog:not(:has(.drawer__footer)) {
   padding-bottom: 0;
@@ -239,6 +246,32 @@
 .checkbox__control {
   width: 20px;
   height: 20px;
+}
+/* Voci di un filtro: un riquadro per voce, tutto toccabile, con la casella dalla parte del pollice. */
+.scelte {
+  gap: 8px;
+}
+.scelte .checkbox {
+  width: 100%;
+  margin: 0;
+}
+.scelte .checkbox__content {
+  display: flex;
+  width: 100%;
+  min-height: 52px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 16px;
+  border-radius: var(--raggio-azione);
+  box-shadow: inset 0 0 0 1px var(--field-border);
+  font-size: var(--text-base);
+}
+.scelte .checkbox[data-selected='true'] .checkbox__content {
+  box-shadow: inset 0 0 0 2px var(--foreground);
+}
+.scelte .checkbox[data-pressed='true'] .checkbox__content {
+  background: var(--default);
 }
 .toast {
   align-items: center;
@@ -296,6 +329,7 @@
 
 /* TimeWheel: cinque righe, l’orario scelto al centro. La fascia bianca resta ferma, scorre la colonna. */
 .time-wheel {
+  --vicine: 2;
   --riga: max(44px, calc(2.25rem * var(--scala-testo, 1)));
   position: relative;
   isolation: isolate;
@@ -305,6 +339,10 @@
   font-stretch: 75%;
   font-weight: 700;
   font-size: calc(1.5rem * var(--scala-testo, 1));
+}
+/* Con il testo grande tre righe bastano: il conto e Conferma restano nella schermata. */
+[data-testo-grande] .time-wheel {
+  --vicine: 1;
 }
 .time-wheel::before {
   content: '';
@@ -317,8 +355,8 @@
   box-shadow: inset 0 0 0 1px var(--border);
 }
 .time-wheel__times {
-  height: calc(var(--riga) * 5);
-  padding-block: calc(var(--riga) * 2);
+  height: calc(var(--riga) * (1 + 2 * var(--vicine)));
+  padding-block: calc(var(--riga) * var(--vicine));
   overflow-y: scroll;
   overscroll-behavior: contain;
   scroll-snap-type: y mandatory;
