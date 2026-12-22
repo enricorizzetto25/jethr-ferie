@@ -81,7 +81,7 @@ export interface Stato {
   prossimoId: number
 }
 
-const VERSIONE = 5
+const VERSIONE = 6
 const CHIAVE = 'jethr-ferie'
 
 export function iniziale(scenario: IdScenario = 'predefinito'): Stato {

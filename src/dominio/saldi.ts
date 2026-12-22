@@ -55,8 +55,12 @@ const goduta = (r: Richiesta, oggi: Giorno) => eApprovata(r.stato) && inizioDi(r
 const ordine = (a: Movimento, b: Movimento) =>
   a.data < b.data ? -1 : a.data > b.data ? 1 : a.tipo === b.tipo ? 0 : a.tipo === 'maturazione' ? -1 : 1
 
+/** Lo storico di prima dell’apertura si vede in S07, ma il conto non lo ripete: è già dentro il residuo. */
+const giaNelResiduo = (r: Richiesta, { apertura }: Contesto) =>
+  inizioDi(r.assenza) < apertura.dal && r.eventi.every((e) => e.quando < apertura.dal)
+
 const diTipo = (c: Contesto, tipo: Tipo, esclusa?: string) =>
-  c.richieste.filter((r) => r.assenza.tipo === tipo && r.id !== esclusa && impegna(r))
+  c.richieste.filter((r) => r.assenza.tipo === tipo && r.id !== esclusa && impegna(r) && !giaNelResiduo(r, c))
 
 /** Saldo di oggi: maturato meno goduto, come in busta paga. */
 export function saldoOggi(c: Contesto, tipo: Tipo): number {

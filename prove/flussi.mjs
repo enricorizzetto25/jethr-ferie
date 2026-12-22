@@ -394,6 +394,25 @@ prova('S07: filtri, elenco vuoto, ritorno dal dettaglio', async (t) => {
   await t.vede('Marzo 2027')
 })
 
+prova('S07: filtro per anno, dal più recente al primo anno con richieste', async (t) => {
+  await t.apri('#/storico')
+  await t.tocca('Filtra per anno')
+  const anni = (await t.p.getByRole('dialog').locator('.checkbox').allInnerTexts()).map((x) => x.trim())
+  uguale(anni.join(' '), '2027 2026 2025 2024 2023', 'anni')
+  await t.foto('s07-anno')
+  await t.spunta('2024')
+  await t.tocca('Mostra 13 richieste')
+  await t.vede('Dicembre 2024')
+  uguale(await t.p.getByRole('heading', { name: 'Dicembre 2025' }).count(), 0, 'altri anni nascosti')
+  await t.foto('s07-anno-2024')
+  await t.tocca('Filtra per stato')
+  await t.spunta('Respinta')
+  await t.tocca('Mostra 0 richieste')
+  await t.vede('Nessuna richiesta respinta nel 2024')
+  await t.apri('#/saldo/ferie')
+  await t.vede('16,5')
+})
+
 prova('Indietro chiude prima il foglio, poi la schermata', async (t) => {
   await t.apri()
   await t.tocca('Nuova richiesta')

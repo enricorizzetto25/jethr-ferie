@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { SCENARI, type IdScenario } from '../dati/scenari'
+import { SCENARI, storicoPrecedente, type IdScenario } from '../dati/scenari'
 import { eLavorativo, festivi, giorniLavorativi, pasqua, prossimoLavorativo } from './calendario'
 import { al, dalAl, dettaglio, numero, ore, periodo, riga, titolo } from './formato'
 import { fini, giornoPieno, inizi, minutiLavorativi } from './orario'
@@ -182,5 +182,39 @@ describe('testi', () => {
     expect(riga(permesso('2027-01-08', 9, 11))).toBe('9:00-11:00, 2 h')
     expect(dettaglio(ferie('2027-02-15', '2027-02-19', 'intera', 'mattina'))).toBe('4,5 giorni, venerdì solo la mattina')
     expect(dettaglio(ferie('2027-02-15', '2027-02-15', 'mattina'))).toBe('Mezza giornata, solo la mattina')
+  })
+})
+
+describe('storico prima dell’apertura', () => {
+  const quando = (r: Richiesta) => inizioDi(r.assenza)
+
+  it('non cambia il saldo: è già dentro il residuo', () => {
+    const senza = contesto()
+    senza.richieste = senza.richieste.filter((r) => !storicoPrecedente.includes(r))
+    for (const tipo of ['ferie', 'permesso'] as const) {
+      expect(saldoOggi(contesto(), tipo)).toBe(saldoOggi(senza, tipo))
+      expect(righeSaldo(contesto(), tipo)).toEqual(righeSaldo(senza, tipo))
+    }
+  })
+  it('conta una richiesta arrivata dopo l’apertura per un giorno di prima (EC 10)', () => {
+    const tardiva = { ...richiesta(ferie('2025-12-19'), 'approvata'), eventi: [{ tipo: 'inviata' as const, quando: '2026-12-21T10:00' }] }
+    expect(saldoOggi(contesto('predefinito', [tardiva]), 'ferie')).toBe(saldoOggi(contesto(), 'ferie') - 1)
+  })
+  it('torna con il residuo di apertura', () => {
+    const usati = storicoPrecedente
+      .filter((r) => r.assenza.tipo === 'ferie' && r.stato === 'approvata')
+      .reduce((t, r) => t + quantita(r.assenza), 0)
+    // Dal 1° marzo 2023: 10 mesi, poi due anni interi, a 2,5 giorni al mese.
+    expect(34 * 2.5 - usati).toBe(SCENARI.predefinito.apertura.residuo.ferie)
+  })
+  it('usa solo giorni lavorativi, in ordine e senza sovrapposizioni', () => {
+    for (const r of storicoPrecedente) {
+      expect(eLavorativo(quando(r)), r.id).toBe(true)
+      if (r.assenza.tipo === 'ferie') expect(eLavorativo(r.assenza.fine), r.id).toBe(true)
+      expect(r.eventi[0].quando < quando(r), r.id).toBe(true)
+      expect(eLavorativo(r.eventi[0].quando.slice(0, 10)), r.id).toBe(true)
+    }
+    expect(storicoPrecedente.map(quando)).toEqual(storicoPrecedente.map(quando).sort())
+    expect(storicoPrecedente.flatMap((r) => conflitti(r.assenza, storicoPrecedente, r.id))).toEqual([])
   })
 })

@@ -35,9 +35,10 @@ const filtra = (richieste: Richiesta[], f: Filtri) =>
 function titoloVuoto(f: Filtri): string {
   const [tipo, stato] = [f.tipo.length === 1 ? (f.tipo[0] as Tipo) : null, f.stato.length === 1 ? (f.stato[0] as Stato) : null]
   const parola = stato && nomeStato[stato].toLowerCase()
-  if (tipo === 'permesso') return stato ? `Nessun permesso ${parola!.replace(/a$/, (x) => (stato === 'in-attesa' ? x : 'o'))}` : 'Nessun permesso'
-  if (tipo === 'ferie') return stato ? `Nessuna richiesta di ferie ${parola}` : 'Nessuna richiesta di ferie'
-  return stato ? `Nessuna richiesta ${parola}` : 'Nessuna richiesta con questi filtri'
+  const quando = f.anno.length === 1 ? ` nel ${f.anno[0]}` : f.anno.length ? ' negli anni scelti' : ''
+  if (tipo === 'permesso') return (stato ? `Nessun permesso ${parola!.replace(/a$/, (x) => (stato === 'in-attesa' ? x : 'o'))}` : 'Nessun permesso') + quando
+  if (tipo === 'ferie') return (stato ? `Nessuna richiesta di ferie ${parola}` : 'Nessuna richiesta di ferie') + quando
+  return stato ? `Nessuna richiesta ${parola}${quando}` : 'Nessuna richiesta con questi filtri'
 }
 
 /** S07. Tutte le richieste, per mese, dalla più lontana nel futuro alla più vecchia. */
