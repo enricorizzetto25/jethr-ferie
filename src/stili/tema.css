@@ -1,0 +1,121 @@
+/*
+ * Tema «I tuoi giorni»: stessi valori delle variabili della library Figma (copia del kit HeroUI).
+ *
+ * Lime    i tuoi giorni e le tue ore: saldo, date scelte, giorni chiesti. Mai per testi, chip o filtri.
+ * Nero    quello che puoi fare: pulsanti e link.
+ * Grigio  dove sei: voce attiva, filtro attivo, oggi.
+ * Ambra, verde, rosso: solo stati.
+ */
+@theme inline {
+  --font-sans: 'Wix Madefor Display Variable', system-ui, sans-serif;
+  --font-dati: 'Mona Sans Variable', 'Wix Madefor Display Variable', sans-serif;
+
+  --color-lime: var(--lime);
+  --color-su-lime: var(--su-lime);
+  --color-dove: var(--dove);
+}
+
+@theme {
+  /* Il testo segue la scala scelta dall’utente, gli spazi no: così al 200% resta leggibile e non esplode. */
+  --text-xs: calc(0.75rem * var(--scala-testo, 1));
+  --text-sm: calc(0.875rem * var(--scala-testo, 1));
+  --text-base: calc(1rem * var(--scala-testo, 1));
+  --text-lg: calc(1.125rem * var(--scala-testo, 1));
+  --text-xl: calc(1.25rem * var(--scala-testo, 1));
+  --text-xs--line-height: 1.3334;
+  --text-sm--line-height: 1.4286;
+  --text-base--line-height: 1.5;
+  --text-lg--line-height: 1.45;
+  --text-xl--line-height: 1.4;
+}
+
+:root {
+  --lime: #dfeb57;
+  --su-lime: #3f4340;
+  --dove: #e0e6dc;
+
+  --background: #fbfcfb;
+  --foreground: #11150a;
+  --surface: #ffffff;
+  --overlay: #ffffff;
+  --muted: #59615f;
+
+  --accent: #11150a;
+  --accent-foreground: #ffffff;
+  --accent-hover: #2b3024;
+  --accent-soft: var(--lime);
+  --accent-soft-hover: #d5e245;
+  --accent-soft-foreground: #11150a;
+
+  --default: #f1f4f1;
+  --default-foreground: #11150a;
+  --default-hover: #e6ebe4;
+  --default-soft: #eceeeb;
+  --default-soft-foreground: #11150a;
+
+  --warning: #b7791f;
+  --warning-soft: #fef1db;
+  --warning-soft-foreground: #855c29;
+  --success: #2f7d43;
+  --success-soft: #dcf1e4;
+  --success-soft-foreground: #266337;
+  --danger: #b91c1c;
+  --danger-hover: #a11717;
+  --danger-foreground: #ffffff;
+  --danger-soft: #f5dddd;
+  --danger-soft-hover: #efd0d0;
+  --danger-soft-foreground: #7b2521;
+
+  --border: #e0e6dc;
+  --separator: #e0e6dc;
+  --focus: #11150a;
+  --backdrop: rgb(17 21 10 / 0.5);
+
+  --field-border: #888a85;
+  --field-border-width: 1px;
+  --field-placeholder: var(--muted);
+  --field-radius: 12px;
+
+  /* Niente ombre: i riquadri si staccano dal fondo con un bordo. */
+  --surface-shadow: inset 0 0 0 1px var(--border);
+  --field-shadow: 0 0 #0000;
+  --overlay-shadow: 0 0 0 1px var(--border), 0 12px 32px rgb(17 21 10 / 0.12);
+
+  --radius: 8px;
+  --spacing: 4px;
+}
+
+html {
+  /* Con la dimensione del testo di sistema ingrandita, i rem crescono da soli. */
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}
+
+/* I dati: saldo, date, conto. Un solo carattere forte, solo per i numeri che contano. */
+@utility dati {
+  font-family: var(--font-dati);
+  font-stretch: 75%;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+@utility dati-xl {
+  font-size: calc(2.875rem * var(--scala-dati, var(--scala-testo, 1)));
+  line-height: 1;
+}
+@utility dati-lg {
+  font-size: calc(2.5rem * var(--scala-dati, var(--scala-testo, 1)));
+  line-height: 1;
+}
+@utility dati-md {
+  font-size: calc(2.25rem * var(--scala-dati, var(--scala-testo, 1)));
+  line-height: 1.06;
+}
+@utility dati-sm {
+  font-size: calc(1.375rem * var(--scala-testo, 1));
+  line-height: 1.1;
+}

@@ -1,0 +1,58 @@
+/* Pagina di presentazione del prototipo: non è una schermata dell’app. */
+.vetrina {
+  display: grid;
+  gap: 32px;
+  padding: 32px 24px;
+  grid-template-columns: auto minmax(300px, 380px);
+  grid-template-areas: 'testo testo' 'telefono pannello';
+  justify-content: center;
+  align-items: start;
+  max-width: 1240px;
+  margin-inline: auto;
+}
+.vetrina > header {
+  grid-area: testo;
+  max-width: 60ch;
+}
+.telefono {
+  grid-area: telefono;
+  position: sticky;
+  top: max(16px, calc(50dvh - 440px));
+}
+.telefono iframe {
+  display: block;
+  width: 393px;
+  height: min(852px, calc(100dvh - 56px));
+  min-height: 560px;
+  border: 10px solid var(--foreground);
+  box-sizing: content-box;
+  border-radius: 56px;
+  background: var(--background);
+}
+.pannello {
+  grid-area: pannello;
+}
+
+@media (min-width: 1140px) {
+  .vetrina {
+    gap: 56px;
+    padding-block: 40px;
+    grid-template-columns: minmax(260px, 320px) auto minmax(320px, 380px);
+    grid-template-areas: 'testo telefono pannello';
+  }
+  .vetrina > header {
+    position: sticky;
+    top: 40px;
+  }
+}
+
+/* Impostazioni, non giorni: qui la scelta attiva è grigia, come i filtri. */
+.neutro .toggle-button[data-selected='true'] {
+  --toggle-button-bg-selected: var(--dove);
+  --toggle-button-bg-selected-hover: var(--dove);
+  font-weight: 600;
+  padding-inline: 6px;
+}
+.app .neutro .toggle-button {
+  padding-inline: 6px;
+}

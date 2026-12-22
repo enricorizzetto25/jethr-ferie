@@ -1,0 +1,36 @@
+import { ChevronRight } from '@gravity-ui/icons'
+import { Button, I18nProvider } from 'react-aria-components'
+import { App } from '../App'
+import { Foglio } from '../componenti/Foglio'
+import { useStato } from '../stato/negozio'
+import { useDrawer } from '../stato/percorso'
+import { SimulaHR } from './SimulaHR'
+
+/** Su un telefono: l’app a tutto schermo e, sopra, l’accesso alla parte dell’HR. */
+export function Mobile() {
+  const [aperto, cambia] = useDrawer('prototipo')
+  const s = useStato()
+  const attesa = s.richieste.filter((r) => r.stato === 'in-attesa' || r.stato === 'annullamento-richiesto').length
+  return (
+    <div className="flex h-dvh flex-col">
+      <Button
+        onPress={() => cambia(true)}
+        className="fuoco flex min-h-11 shrink-0 cursor-pointer items-center justify-between gap-3 bg-foreground px-4 pt-[env(safe-area-inset-top)] text-[14px] leading-5 text-white"
+      >
+        <span>Prototipo</span>
+        <span className="flex items-center gap-1.5 font-medium">
+          Simula HR, {attesa} in attesa
+          <ChevronRight aria-hidden width={14} height={14} />
+        </span>
+      </Button>
+      <div className="min-h-0 flex-1 [--altezza-app:100%] [--sopra:0px]">
+        <App />
+      </div>
+      <I18nProvider locale="it-IT">
+        <Foglio aperto={aperto} cambia={cambia} titolo="Simula HR" descrizione="Decidi al posto dell’HR e cambia le condizioni del telefono.">
+          <SimulaHR dopoCaso={() => cambia(false)} />
+        </Foglio>
+      </I18nProvider>
+    </div>
+  )
+}

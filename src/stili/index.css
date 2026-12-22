@@ -1,0 +1,8 @@
+@import '@heroui/styles';
+@import '@fontsource-variable/mona-sans/wdth.css';
+@import '@fontsource-variable/wix-madefor-display';
+@import './tema.css';
+@import './componenti.css' layer(components);
+@import './prototipo.css' layer(components);
+
+@source '..';
