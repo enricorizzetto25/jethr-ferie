@@ -132,8 +132,8 @@ body {
   line-height: 1;
 }
 @utility dati-md {
-  font-size: calc(2.625rem * var(--scala-dati, var(--scala-testo, 1)));
-  line-height: 1.06;
+  font-size: calc(1.75rem * var(--scala-testo, 1));
+  line-height: 1.07;
 }
 @utility dati-sm {
   font-size: calc(1.5rem * var(--scala-testo, 1));

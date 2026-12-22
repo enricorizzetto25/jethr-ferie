@@ -13,7 +13,7 @@ export function RequestCard({ richiesta: r, conto }: { richiesta: Richiesta; con
     >
       <div className="flex flex-col gap-1">
         <p className="text-sm font-medium">{nomeTipo(a.tipo)}</p>
-        <p className="dati dati-md">{periodoDi(a, true)}</p>
+        <p className="dati dati-lg">{periodoDi(a, true)}</p>
         <p className="text-sm">{a.tipo === 'ferie' ? dettaglio(a) : riga(a)}</p>
       </div>
       {a.tipo === 'ferie' ? <DayPreview ferie={a} spento={!viva} /> : <HoursPreview fascia={a} spento={!viva} suLime={viva} />}

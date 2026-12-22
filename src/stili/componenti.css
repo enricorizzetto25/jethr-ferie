@@ -59,7 +59,7 @@
 }
 .app .chip {
   border-radius: var(--raggio-chip);
-  font-size: calc(0.75rem * var(--scala-testo, 1));
+  font-size: var(--text-xs);
   font-weight: 600;
   white-space: nowrap;
 }
@@ -202,6 +202,13 @@
 }
 .drawer__body {
   color: var(--foreground);
+}
+/* Senza pulsanti in fondo il contenuto arriva al bordo: una riga a metà dice che si scorre. */
+.drawer__dialog:not(:has(.drawer__footer)) {
+  padding-bottom: 0;
+}
+.drawer__dialog:not(:has(.drawer__footer)) .drawer__body {
+  padding-bottom: calc(20px + var(--spazio-basso, 0px));
 }
 .drawer__close-trigger {
   width: 44px;
