@@ -21,7 +21,7 @@ export function DettaglioSaldo({ tipo }: { tipo: Tipo }) {
   return (
     <Schermata titolo={tipo === 'ferie' ? 'Saldo ferie' : 'Saldo permessi'}>
       <section aria-label="Saldo di oggi" className={`flex flex-col gap-1 rounded-2xl p-4 ${r.oggi > 0 ? 'bg-lime' : 'bg-surface shadow-surface'}`}>
-        <Quantita tipo={tipo} n={r.oggi} />
+        <Quantita tipo={tipo} n={r.oggi} misura="dati-2xl" />
         <p className="text-sm">Saldo di oggi, {data(c.oggi, true)}</p>
       </section>
       {residuo && (
@@ -102,11 +102,11 @@ function Riga({ nome, nota, valore, sotto, forte, negativo }: PropsRiga) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-4 py-2.5">
       <dt>
-        <span className={`block text-sm ${forte ? 'font-semibold' : 'font-medium'}`}>{nome}</span>
+        <span className={`block text-sm ${forte ? 'font-bold' : ''}`}>{nome}</span>
         {nota && <span className="block text-xs text-muted">{nota}</span>}
       </dt>
       <dd className="ml-auto text-right">
-        <span className={`block text-sm ${forte ? 'font-semibold' : 'font-medium'} ${negativo ? 'text-danger-soft-foreground' : ''}`}>{valore}</span>
+        <span className={`block text-sm ${forte ? 'font-bold' : 'font-medium'} ${negativo ? 'text-danger-soft-foreground' : ''}`}>{valore}</span>
         {sotto && <span className="block text-xs text-muted">{sotto}</span>}
       </dd>
     </div>

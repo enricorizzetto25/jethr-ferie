@@ -28,7 +28,8 @@ export function Mobile() {
       </div>
       <I18nProvider locale="it-IT">
         <Foglio aperto={aperto} cambia={cambia} titolo="Simula HR" descrizione="Decidi al posto dell’HR e cambia le condizioni del telefono.">
-          <SimulaHR dopoCaso={() => cambia(false)} />
+          {/* Aprendo un caso l’app va alla sua schermata, che prende il posto di questo foglio. */}
+          <SimulaHR />
         </Foglio>
       </I18nProvider>
     </div>

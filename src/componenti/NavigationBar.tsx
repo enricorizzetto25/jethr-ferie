@@ -32,7 +32,7 @@ export function NavigationBar({ titolo, rif, azione = 'indietro', destra }: Prop
           </Button>
         )}
       </div>
-      <h1 ref={rif} tabIndex={-1} className="text-center text-base font-semibold outline-none">
+      <h1 ref={rif} tabIndex={-1} className="text-center text-base font-bold outline-none">
         {titolo}
       </h1>
       <div className="justify-self-end">{destra}</div>

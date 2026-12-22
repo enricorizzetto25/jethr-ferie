@@ -1,25 +1,29 @@
 import { Calendar, ChevronDown, CircleInfo } from '@gravity-ui/icons'
-import { Alert, Button, ToggleButton, ToggleButtonGroup } from '@heroui/react'
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { Alert, Button } from '@heroui/react'
+import { useId, useState, type ReactNode } from 'react'
 import { Button as Campo } from 'react-aria-components'
 import { HoursPreview } from '../componenti/DayPreview'
 import { Foglio } from '../componenti/Foglio'
 import type { Giorno } from '../dominio/calendario'
-import { dataConGiorno, maiuscola, orario } from '../dominio/formato'
-import { fini, inizi, minutiLavorativi, MINUTI_GIORNATA, ORARIO, type Fascia, type Minuti } from '../dominio/orario'
+import { valuta } from '../dominio/esito'
+import { dataConGiorno, orario } from '../dominio/formato'
+import { fini, inizi, minutiLavorativi, MINUTI_GIORNATA, type Fascia } from '../dominio/orario'
 import { occupateIl } from '../dominio/richieste'
 import { apriModulo, cambiaModulo, contestoTelefono, richiesteTelefono, useStato, type ModuloPermesso } from '../stato/negozio'
 import { useDrawer, vai } from '../stato/percorso'
 import { CalendarioGiorno } from './Calendario'
 import { SchermataModulo } from './Modulo'
+import { OrarioElenco } from './orario/OrarioElenco'
+import { OrarioRuote } from './orario/OrarioRuote'
+import { OrarioSistema } from './orario/OrarioSistema'
 
-/** Cambiando giorno o inizio, si tiene solo quello che è ancora possibile. */
-function aggiusta(m: ModuloPermesso, parte: Partial<ModuloPermesso>, occupate: readonly Fascia[]) {
-  const nuovo = { ...m, ...parte }
-  const da = nuovo.da !== undefined && inizi(occupate).includes(nuovo.da) ? nuovo.da : undefined
-  const a = da !== undefined && nuovo.a !== undefined && fini(da, occupate).includes(nuovo.a) ? nuovo.a : undefined
-  cambiaModulo({ giorno: nuovo.giorno, da, a })
-  return { da, a }
+const SELETTORI = { sistema: OrarioSistema, ruote: OrarioRuote, elenco: OrarioElenco }
+
+/** Cambiando giorno si tengono solo gli orari ancora liberi. */
+function cambiaGiornoDi(m: ModuloPermesso, giorno: Giorno, occupate: readonly Fascia[]) {
+  const da = m.da !== undefined && inizi(occupate).includes(m.da) ? m.da : undefined
+  const a = da !== undefined && m.a !== undefined && fini(da, occupate).includes(m.a) ? m.a : undefined
+  cambiaModulo({ giorno, da, a })
 }
 
 /** S04. Un giorno, due orari. Le scelte si aprono in un drawer con bersagli grandi (R1). */
@@ -29,13 +33,8 @@ export function RichiestaPermesso() {
   const richieste = richiesteTelefono(s)
   const [apertoGiorno, cambiaGiorno] = useDrawer('giorno')
   const [apertoOra, cambiaOra] = useDrawer('orario')
-  const [passo, imposta] = useState<'da' | 'a'>('da')
-  const titolo = useRef<HTMLHeadingElement>(null)
-
-  // Passando da Dalle ad Alle il foglio è lo stesso: il lettore di schermo legge la nuova domanda.
-  useEffect(() => {
-    if (apertoOra) titolo.current?.focus()
-  }, [apertoOra, passo])
+  const [parte, imposta] = useState<'da' | 'a'>('da')
+  const Orario = SELETTORI[s.selettore]
 
   return (
     <SchermataModulo tipo="permesso">
@@ -44,13 +43,6 @@ export function RichiestaPermesso() {
         const apri = (p: 'da' | 'a') => {
           imposta(p)
           cambiaOra(true)
-        }
-        const scegliOra = (t: Minuti) => {
-          if (passo === 'a') {
-            cambiaModulo({ a: t })
-            cambiaOra(false)
-          } else if (aggiusta(m, { da: t }, occupate).a !== undefined) cambiaOra(false)
-          else imposta('a')
         }
         const fascia = m.da !== undefined && m.a !== undefined ? { da: m.da, a: m.a } : undefined
         const intera = !!fascia && minutiLavorativi(fascia) === MINUTI_GIORNATA
@@ -111,26 +103,25 @@ export function RichiestaPermesso() {
                 esclusa={m.modifica}
                 giorno={m.giorno}
                 scegli={(giorno: Giorno) => {
-                  aggiusta(m, { giorno }, occupateIl(giorno, richieste, m.modifica))
+                  cambiaGiornoDi(m, giorno, occupateIl(giorno, richieste, m.modifica))
                   cambiaGiorno(false)
                 }}
               />
             </Foglio>
 
-            <Foglio
+            <Orario
               aperto={apertoOra}
               cambia={cambiaOra}
-              rifTitolo={titolo}
-              titolo={passo === 'da' ? 'Da che ora?' : 'Fino a che ora?'}
-              descrizione={`${maiuscola(dataConGiorno(m.giorno))}, ${passo === 'da' ? 'orario 9:00-18:00' : `dalle ${orario(m.da ?? 0)}`}`}
-            >
-              <Orari
-                valori={passo === 'da' ? inizi(occupate) : m.da !== undefined ? fini(m.da, occupate) : []}
-                scelto={passo === 'da' ? m.da : m.a}
-                scegli={scegliOra}
-                fine={passo === 'a'}
-              />
-            </Foglio>
+              giorno={m.giorno}
+              da={m.da}
+              a={m.a}
+              occupate={occupate}
+              parte={parte}
+              scegli={cambiaModulo}
+              conta={(da, a) =>
+                valuta({ assenza: { tipo: 'permesso', giorno: m.giorno, da, a }, tipo: 'permesso', c, richieste, esclusa: m.modifica ?? m.bozza, senzaRete: false, inBozza: false }).titolo
+              }
+            />
           </div>
         )
       }}
@@ -158,43 +149,3 @@ function CampoDrawer({ etichetta, valore, icona, apri }: { etichetta: string; va
     </div>
   )
 }
-
-interface PropsOrari {
-  valori: Minuti[]
-  scelto?: Minuti
-  scegli: (t: Minuti) => void
-  fine: boolean
-}
-
-function Orari({ valori, scelto, scegli, fine }: PropsOrari) {
-  const dentro = (f: Fascia) => valori.filter((t) => (fine ? t > f.da && t <= f.a : t >= f.da && t < f.a))
-  return (
-    <div className="flex flex-col gap-4">
-      {(['mattina', 'pomeriggio'] as const).map((nome) => {
-        const orari = dentro(ORARIO[nome])
-        if (!orari.length) return null
-        return (
-          <section key={nome} className="flex flex-col gap-2">
-            <h3 className="text-sm font-medium">{maiuscola(nome)}</h3>
-            <ToggleButtonGroup
-              aria-label={maiuscola(nome)}
-              isDetached
-              selectionMode="single"
-              selectedKeys={scelto === undefined ? [] : [String(scelto)]}
-              // Toccare l’orario già scelto lo conferma: il gruppo lo segnalerebbe come selezione vuota.
-              onSelectionChange={(k) => scegli(k.size ? Number([...k][0]) : scelto!)}
-              className="griglia-orari"
-            >
-              {orari.map((t) => (
-                <ToggleButton key={t} id={String(t)} className="orario">
-                  {orario(t)}
-                </ToggleButton>
-              ))}
-            </ToggleButtonGroup>
-          </section>
-        )
-      })}
-    </div>
-  )
-}
-

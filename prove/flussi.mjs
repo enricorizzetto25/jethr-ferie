@@ -126,14 +126,14 @@ prova('compito 3: permesso 14 gennaio dalle 14', async (t) => {
   await t.mese(1)
   await t.tocca(/14 gennaio 2027/)
   await t.tocca(/^Dalle/)
-  await t.tocca('14:00', 'radio')
+  await t.tocca(/^14:00/, 'option')
   await t.vede('Fino a che ora?')
-  await t.tocca('18:00', 'radio')
+  await t.tocca(/^18:00/, 'option')
   uguale((await t.riepilogo()).replace(/\n+/g, ' '), '4 h di permesso, restano 21 h 30 min Al 14 gennaio avrai 25 h 30 min.', 'riepilogo')
   await t.foto('s04')
   // Spostare l’inizio dopo la fine la svuota; se la fine resta valida non la richiede.
   await t.tocca(/^Dalle/)
-  await t.tocca('15:00', 'radio')
+  await t.tocca(/^15:00/, 'option')
   await t.p.waitForTimeout(300)
   uguale(await t.p.getByRole('dialog').count(), 0, 'il foglio si chiude se la fine è ancora valida')
   await t.tocca('Invia richiesta')
@@ -244,7 +244,7 @@ prova('EC 15: la nuova richiesta sostituisce la vecchia, che non conta nel saldo
   await t.apri('?caso=15')
   await t.vede('2 h di permesso, restano 25 h 30 min')
   await t.tocca(/^Alle/)
-  await t.tocca('12:00', 'radio')
+  await t.tocca(/^12:00/, 'option')
   await t.tocca('Invia richiesta')
   await t.tocca('Torna ad Assenze')
   await t.vede('9:00-12:00, 3 h')
@@ -392,6 +392,94 @@ prova('solo tastiera: chiedere un giorno di ferie', async (t) => {
   uguale((await t.riepilogo()).split('\n')[0], '1 giorno lavorativo, ne restano 15,5', 'riepilogo')
 }, { isMobile: false, hasTouch: false })
 
+/* Le tre prove per la scelta dell’ora. Con la definitiva ne resta una. */
+
+const PROVE = { sistema: /^A\. /, ruote: /^B\. /, elenco: /^C\. / }
+const apriProva = async (t, quale) => {
+  await t.apri()
+  await t.tocca(/Simula HR,/)
+  await t.tocca(PROVE[quale])
+  await t.p.waitForTimeout(400)
+  await t.vede('Richiesta permesso')
+}
+const fascia = async (t) => (await t.p.getByRole('region', { name: 'La tua giornata' }).innerText()).split('\n')[1]
+/** Scorre una ruota come un dito: si muove e poi si ferma dove capita. */
+const scorri = async (t, nome, righe) => {
+  await t.p.getByRole('spinbutton', { name: nome }).evaluate((e, n) => (e.scrollTop += n * e.firstElementChild.offsetHeight + 7), righe)
+  await t.p.waitForTimeout(500)
+}
+const valore = (t, nome) => t.p.getByRole('spinbutton', { name: nome }).getAttribute('aria-valuetext')
+
+prova('ora, prova A: ruote di sistema, un orario alla volta', async (t) => {
+  await apriProva(t, 'sistema')
+  await t.tocca(/^Dalle/)
+  uguale(await valore(t, 'Ora'), '09', 'si parte dall’inizio della giornata')
+  await scorri(t, 'Ora', 5)
+  uguale(await valore(t, 'Ora'), '14', 'dopo lo scorrimento')
+  await scorri(t, 'Ora', 8)
+  uguale(`${await valore(t, 'Ora')}:${await valore(t, 'Minuti')}`, '17:30', 'fuori orario torna all’ultimo inizio possibile')
+  await t.p.getByRole('spinbutton', { name: 'Minuti' }).press('ArrowUp')
+  await t.p.getByRole('dialog').getByText('16', { exact: true }).tap()
+  await t.p.waitForTimeout(400)
+  await t.tocca('Avanti')
+  await t.vede('Fino a che ora?')
+  uguale(await valore(t, 'Ora'), '17', 'la fine propone un’ora dopo')
+  await t.p.getByRole('spinbutton', { name: 'Minuti' }).press('ArrowDown')
+  await t.tocca('Fatto')
+  await t.p.waitForTimeout(300)
+  uguale(await fascia(t), '16:00-17:30', 'orario scelto')
+})
+
+prova('ora, prova B: Dalle e Alle insieme, la durata resta', async (t) => {
+  await apriProva(t, 'ruote')
+  await t.tocca(/^Dalle/)
+  await scorri(t, 'Dalle, ora', 4)
+  await t.vede('1 h di permesso, restano 24 h 30 min')
+  uguale(await valore(t, 'Dalle, ora'), '14', 'la pausa non c’è: dopo le 12 vengono le 14')
+  await t.p.getByRole('dialog').getByText('Alle', { exact: true }).tap()
+  await t.p.waitForTimeout(300)
+  await t.p.getByRole('spinbutton', { name: 'Alle, ora' }).press('End')
+  await t.vede('4 h di permesso, restano 21 h 30 min')
+  await t.p.goBack()
+  await t.p.waitForTimeout(400)
+  uguale(await fascia(t), 'orario 9:00-18:00', 'chiudere senza confermare non cambia niente')
+  await t.tocca(/^Dalle/)
+  await t.tocca('Conferma')
+  await t.p.waitForTimeout(300)
+  uguale(await fascia(t), '9:00-10:00', 'orario proposto')
+})
+
+prova('ora, prova C: tre tocchi, anche dalla tastiera', async (t) => {
+  await apriProva(t, 'elenco')
+  await t.tocca(/^Dalle/)
+  await t.tocca(/^16:00/, 'option')
+  await t.tocca(/^17:30.*1 h 30 min/, 'option')
+  await t.p.waitForTimeout(300)
+  uguale(await fascia(t), '16:00-17:30', 'orario scelto')
+  await t.tocca(/^Alle/)
+  uguale(await t.p.getByRole('option', { selected: true }).innerText().then((x) => x.split('\n')[0]), '17:30', 'l’elenco si apre sulla scelta')
+  await t.p.keyboard.press('Tab')
+  await t.p.keyboard.press('Tab')
+  await t.p.getByRole('option', { selected: true }).focus()
+  await t.p.keyboard.press('ArrowDown')
+  await t.p.keyboard.press('Enter')
+  await t.p.waitForTimeout(400)
+  uguale(await fascia(t), '16:00-18:00', 'con le frecce e Invio')
+})
+
+prova('ora: con il mouse la ruota si trascina', async (t) => {
+  await apriProva(t, 'ruote')
+  await t.tocca(/^Dalle/)
+  const r = await t.p.getByRole('spinbutton', { name: 'Dalle, ora' }).boundingBox()
+  await t.p.mouse.move(r.x + 40, r.y + 160)
+  await t.p.mouse.down()
+  await t.p.mouse.move(r.x + 40, r.y + 100, { steps: 5 })
+  await t.p.mouse.move(r.x + 40, r.y + 70, { steps: 5 })
+  await t.p.mouse.up()
+  await t.p.waitForTimeout(400)
+  uguale(await valore(t, 'Dalle, ora'), '11', 'due righe più giù')
+})
+
 /* Accessibilità */
 
 const schermate = {
@@ -418,6 +506,23 @@ prova('axe: fogli aperti', async (t) => {
   await t.tocca(/^Dalle/)
   await controlla(t)
 })
+
+for (const quale of Object.keys(PROVE))
+  prova(`axe e testo 200%: scelta dell’ora, ${quale}`, async (t) => {
+    await apriProva(t, quale)
+    await t.tocca(/^Dalle/)
+    await controlla(t)
+    await t.p.goBack()
+    await t.p.waitForTimeout(400)
+    await t.hr(() => t.tocca('200%', 'radio'))
+    await t.tocca(/^Dalle/)
+    await t.p.waitForTimeout(300)
+    await t.foto(`200-ora-${quale}`)
+    const tagliati = await t.p.getByRole('dialog').evaluate((d) =>
+      [...d.querySelectorAll('*')].filter((e) => !e.childElementCount && e.textContent.trim() && e.getBoundingClientRect().right > innerWidth + 1).map((e) => e.textContent),
+    )
+    uguale(tagliati.join(' | '), '', 'testo fuori dallo schermo')
+  })
 
 for (const [nome, dove] of Object.entries(schermate))
   prova(`testo 200%: ${nome}`, async (t) => {

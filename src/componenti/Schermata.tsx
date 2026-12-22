@@ -76,9 +76,9 @@ export function Schermata({ titolo, intestazione = 'indietro', destra, piede, ta
 /** Titolo di sezione dentro una schermata. */
 export function Sezione({ titolo, azione, prima, children }: { titolo: string; azione?: ReactNode; prima?: boolean; children: ReactNode }) {
   return (
-    <section className={`flex flex-col gap-2 ${prima ? '' : 'pt-5'}`}>
+    <section className={`flex flex-col gap-2 ${prima ? '' : 'pt-6'}`}>
       <div className="flex min-h-6 flex-wrap items-center justify-between gap-x-3">
-        <h2 className="text-base font-medium">{titolo}</h2>
+        <h2 className="titolo-sezione">{titolo}</h2>
         {azione}
       </div>
       {children}

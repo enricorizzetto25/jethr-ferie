@@ -15,7 +15,7 @@ export function PermessoNotifiche({ aperto, chiudi }: { aperto: boolean; chiudi:
   return (
     <AlertDialog.Backdrop isOpen={aperto} onOpenChange={(a) => !a && chiudi()}>
       <AlertDialog.Container placement="center">
-        <AlertDialog.Dialog className="max-w-[300px] rounded-3xl p-5 [font-family:system-ui,sans-serif]">
+        <AlertDialog.Dialog className="max-w-[300px] rounded-[28px] p-5 [font-family:system-ui,sans-serif]">
           <AlertDialog.Header className="items-center gap-3 text-center">
             <Bell aria-hidden width={22} height={22} />
             <AlertDialog.Heading className="text-base font-normal">
@@ -27,7 +27,7 @@ export function PermessoNotifiche({ aperto, chiudi }: { aperto: boolean; chiudi:
               <Button
                 key={String(si)}
                 onPress={() => rispondi(si)}
-                className="fuoco min-h-12 cursor-pointer rounded-3xl bg-default px-4 text-sm font-medium hover:bg-default-hover"
+                className="fuoco min-h-12 cursor-pointer rounded-[24px] bg-default px-4 text-sm font-medium hover:bg-default-hover"
               >
                 {si ? 'Consenti' : 'Non consentire'}
               </Button>

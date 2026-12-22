@@ -16,9 +16,12 @@
 }
 
 @theme {
-  /* Il testo segue la scala scelta dall’utente, gli spazi no: così al 200% resta leggibile e non esplode. */
-  --text-xs: calc(0.75rem * var(--scala-testo, 1));
-  --text-sm: calc(0.875rem * var(--scala-testo, 1));
+  /*
+   * Il testo segue la scala scelta dall’utente, gli spazi no: così al 200% resta leggibile e non esplode.
+   * 13 dettagli, 15 voci e testi, 16 campi e pulsanti, 20 titoli di sezione. Da lì in su c’è solo Mona Sans.
+   */
+  --text-xs: calc(0.8125rem * var(--scala-testo, 1));
+  --text-sm: calc(0.9375rem * var(--scala-testo, 1));
   --text-base: calc(1rem * var(--scala-testo, 1));
   --text-lg: calc(1.125rem * var(--scala-testo, 1));
   --text-xl: calc(1.25rem * var(--scala-testo, 1));
@@ -26,7 +29,10 @@
   --text-sm--line-height: 1.4286;
   --text-base--line-height: 1.5;
   --text-lg--line-height: 1.45;
-  --text-xl--line-height: 1.4;
+  --text-xl--line-height: 1.25;
+
+  /* In Wix Madefor il 500 si confonde con il 400: quello che conta è 600, il resto è normale. */
+  --font-weight-medium: 600;
 }
 
 :root {
@@ -74,14 +80,18 @@
   --field-border: #888a85;
   --field-border-width: 1px;
   --field-placeholder: var(--muted);
-  --field-radius: 12px;
+  --field-radius: var(--raggio-azione);
 
   /* Niente ombre: i riquadri si staccano dal fondo con un bordo. */
   --surface-shadow: inset 0 0 0 1px var(--border);
   --field-shadow: 0 0 #0000;
   --overlay-shadow: 0 0 0 1px var(--border), 0 12px 32px rgb(17 21 10 / 0.12);
 
-  --radius: 8px;
+  /* Raggi: 12 i riquadri, 8 quello che si tocca, 6 i chip. --radius è la base di HeroUI (2xl = 12). */
+  --radius: 6px;
+  --raggio-riquadro: 12px;
+  --raggio-azione: 8px;
+  --raggio-chip: 6px;
   --spacing: 4px;
 }
 
@@ -96,15 +106,25 @@ body {
   font-family: var(--font-sans);
 }
 
-/* I dati: saldo, date, conto. Un solo carattere forte, solo per i numeri che contano. */
+/* Titoli e dati: schermate, fogli, saldo, date, conto. Un solo carattere forte, per quello che si legge per primo. */
 @utility dati {
   font-family: var(--font-dati);
   font-stretch: 75%;
   font-weight: 800;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
+}
+@utility titolo-sezione {
+  font-size: var(--text-xl);
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+@utility dati-2xl {
+  font-size: calc(4.5rem * var(--scala-dati, var(--scala-testo, 1)));
+  line-height: 0.95;
 }
 @utility dati-xl {
-  font-size: calc(2.875rem * var(--scala-dati, var(--scala-testo, 1)));
+  font-size: calc(3rem * var(--scala-dati, var(--scala-testo, 1)));
   line-height: 1;
 }
 @utility dati-lg {
@@ -112,10 +132,10 @@ body {
   line-height: 1;
 }
 @utility dati-md {
-  font-size: calc(2.25rem * var(--scala-dati, var(--scala-testo, 1)));
+  font-size: calc(2.625rem * var(--scala-dati, var(--scala-testo, 1)));
   line-height: 1.06;
 }
 @utility dati-sm {
-  font-size: calc(1.375rem * var(--scala-testo, 1));
+  font-size: calc(1.5rem * var(--scala-testo, 1));
   line-height: 1.1;
 }

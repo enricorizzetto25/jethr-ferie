@@ -17,13 +17,13 @@ export function Vetrina() {
       <header className="flex flex-col gap-4">
         <div>
           <p className="text-sm text-muted">Design challenge Jet HR, prototipo</p>
-          <h1 className="dati dati-lg pt-2">Chiedere ferie e permessi</h1>
+          <h1 className="dati dati-xl pt-2">Chiedere ferie e permessi</h1>
         </div>
         <p className="text-base">
           Sei Giulia Conti, dipendente di un’azienda di 20 persone. È martedì 22 dicembre 2026 e apri l’app dal telefono.
         </p>
         <section className="flex flex-col gap-3 pt-4">
-          <h2 className="text-base font-medium">Prova questi compiti</h2>
+          <h2 className="titolo-sezione">Prova questi compiti</h2>
           <ol className="flex flex-col gap-3">
             {COMPITI.map((c, i) => (
               <li key={c} className="flex gap-3 text-sm">
@@ -46,7 +46,7 @@ export function Vetrina() {
       </main>
 
       <aside aria-labelledby="simula" className="pannello">
-        <h2 id="simula" className="dati dati-sm pb-5">
+        <h2 id="simula" className="dati dati-lg pb-5">
           Simula HR
         </h2>
         <SimulaHR />

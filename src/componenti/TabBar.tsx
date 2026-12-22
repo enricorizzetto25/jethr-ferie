@@ -13,7 +13,7 @@ export function TabBar() {
   const percorso = usePercorso()
   const attiva = VOCI.find((v) => percorso.startsWith(v.verso))?.verso ?? '/assenze'
   return (
-    <nav aria-label="Sezioni dell’app" className="testo-fermo rounded-3xl bg-surface p-1 shadow-surface">
+    <nav aria-label="Sezioni dell’app" className="testo-fermo rounded-2xl bg-surface p-1 shadow-surface">
       <ul className="grid grid-cols-4">
         {VOCI.map(({ verso, nome, Icona }) => {
           const qui = verso === attiva
@@ -22,9 +22,9 @@ export function TabBar() {
               <Collegamento
                 verso={verso}
                 aria-current={qui ? 'page' : undefined}
-                className={`fuoco flex min-h-13 flex-col items-center justify-center gap-0.5 rounded-2xl text-xs ${qui ? 'font-semibold' : 'text-muted'}`}
+                className={`fuoco flex min-h-13 flex-col items-center justify-center gap-0.5 rounded-field text-xs ${qui ? 'font-bold' : 'text-muted'}`}
               >
-                <span className={`grid h-7 w-14 place-items-center rounded-full ${qui ? 'bg-dove' : ''}`}>
+                <span className={`grid h-7 w-14 place-items-center rounded-field ${qui ? 'bg-dove' : ''}`}>
                   <Icona aria-hidden width={18} height={18} />
                 </span>
                 {nome}

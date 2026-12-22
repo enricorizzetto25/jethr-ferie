@@ -3,14 +3,14 @@
  * Comportamento, stati e accessibilità restano quelli di HeroUI.
  */
 
-/* Pulsanti: raggio 12, altezza 44 su ogni larghezza (target WCAG 2.5.8, iOS 44 pt). */
+/* Pulsanti: raggio 8, altezza 44 su ogni larghezza (target WCAG 2.5.8, iOS 44 pt). */
 .app .button {
   min-height: 44px;
   height: auto;
   padding-block: 8px;
-  border-radius: 12px;
+  border-radius: var(--raggio-azione);
   font-size: var(--text-base);
-  font-weight: 500;
+  font-weight: 600;
   white-space: normal;
   text-align: center;
 }
@@ -34,7 +34,7 @@
   text-underline-offset: 3px;
   text-decoration-thickness: 1px;
   cursor: pointer;
-  border-radius: 8px;
+  border-radius: var(--raggio-chip);
   outline: none;
 }
 .azione-testo[data-focus-visible] {
@@ -44,7 +44,7 @@
 
 .app .card,
 .app .alert {
-  border-radius: 16px;
+  border-radius: var(--raggio-riquadro);
 }
 .app .alert {
   gap: 8px;
@@ -58,7 +58,9 @@
   padding-inline: 0;
 }
 .app .chip {
-  border-radius: 8px;
+  border-radius: var(--raggio-chip);
+  font-size: calc(0.75rem * var(--scala-testo, 1));
+  font-weight: 600;
   white-space: nowrap;
 }
 .app .chip svg {
@@ -74,6 +76,8 @@
   /* Griglia di sette colonne: il testo si ferma al 130%, oltre i numeri si toccherebbero. */
   --text-sm: min(calc(1rem * var(--scala-testo, 1)), 20.8px);
   --text-xs: min(calc(0.875rem * var(--scala-testo, 1)), 18.2px);
+  /* Nel kit i giorni sono cerchi: qui hanno lo stesso raggio dei pulsanti. */
+  --radius: calc(var(--raggio-azione) / 3);
 }
 .app .range-calendar__header,
 .app .calendar__header {
@@ -82,7 +86,8 @@
 }
 .app .range-calendar__heading,
 .app .calendar__heading {
-  font-size: min(calc(1rem * var(--scala-testo, 1)), 20.8px);
+  font-size: min(calc(1.125rem * var(--scala-testo, 1)), 23.4px);
+  font-weight: 700;
 }
 .app .range-calendar__heading::first-letter,
 .app .calendar__heading::first-letter,
@@ -154,12 +159,12 @@
   padding-inline: 14px;
 }
 .app .toggle-button-group--horizontal .toggle-button:first-child {
-  border-start-start-radius: 12px;
-  border-end-start-radius: 12px;
+  border-start-start-radius: var(--raggio-azione);
+  border-end-start-radius: var(--raggio-azione);
 }
 .app .toggle-button-group--horizontal .toggle-button:last-child {
-  border-start-end-radius: 12px;
-  border-end-end-radius: 12px;
+  border-start-end-radius: var(--raggio-azione);
+  border-end-end-radius: var(--raggio-azione);
 }
 
 .app .textarea {
@@ -184,8 +189,12 @@
   padding: 0 0 8px;
 }
 .drawer__heading {
-  font-size: var(--text-xl);
-  font-weight: 600;
+  font-family: var(--font-dati);
+  font-size: calc(1.75rem * var(--scala-testo, 1));
+  font-stretch: 75%;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: 1.1;
   padding-inline-end: 40px;
 }
 .drawer__heading:focus {
@@ -216,7 +225,7 @@
 }
 .toast {
   align-items: center;
-  border-radius: 16px;
+  border-radius: var(--raggio-riquadro);
   box-shadow: inset 0 0 0 1px var(--border);
 }
 
@@ -232,10 +241,10 @@
 /* Etichette di navigazione e disegni: si fermano al 130%, come le tab bar di sistema. */
 .testo-fermo {
   --text-xs: min(calc(0.75rem * var(--scala-testo, 1)), 15.6px);
-  --text-sm: min(calc(0.875rem * var(--scala-testo, 1)), 18.2px);
+  --text-sm: min(calc(0.9375rem * var(--scala-testo, 1)), 18.2px);
 }
 .testo-fermo .dati-sm {
-  font-size: min(calc(1.375rem * var(--scala-testo, 1)), 28px);
+  font-size: min(calc(1.5rem * var(--scala-testo, 1)), 30px);
 }
 
 .tratteggio {
@@ -268,24 +277,175 @@
   grid-area: 1 / 2;
 }
 
-/* Griglia degli orari: 48 px, 8 di distanza, due colonne con il testo molto grande. */
-.toggle-button-group.griglia-orari {
+/* Ruote per l’orario: cinque righe con il valore scelto al centro. */
+.ruote {
+  --riga: max(44px, calc(2.25rem * var(--scala-testo, 1)));
+  position: relative;
   display: grid;
-  width: 100%;
-  gap: 8px;
-  grid-template-columns: repeat(auto-fill, minmax(max(calc(22% - 2px), calc(4rem * var(--scala-testo, 1))), 1fr));
+  grid-template-columns: 1fr 1fr;
+  border-radius: var(--raggio-riquadro);
+  isolation: isolate;
 }
-.app .toggle-button.orario {
+.ruote::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: calc(50% - var(--riga) / 2) 0 auto;
+  height: var(--riga);
+  border-radius: var(--raggio-azione);
+}
+.ruota {
+  height: calc(var(--riga) * 5);
+  padding-block: calc(var(--riga) * 2);
+  overflow-y: scroll;
+  overscroll-behavior: contain;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  outline: none;
+}
+.ruota[data-trascina] {
+  scroll-snap-type: none;
+  cursor: grabbing;
+}
+.ruota::-webkit-scrollbar {
+  display: none;
+}
+.ruota:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+  border-radius: var(--raggio-azione);
+}
+.ruota__voce {
+  display: grid;
+  place-items: center;
+  height: var(--riga);
+  scroll-snap-align: center;
+  cursor: pointer;
+  user-select: none;
+  color: var(--muted);
+}
+.ruota__voce[data-vicina='true'] {
+  color: var(--foreground);
+}
+.ruota__voce[data-spenta='true'] {
+  color: #a9aeaa;
+  cursor: default;
+}
+
+/* Prova A: aspetto di iOS, carattere di sistema e ruota curva. */
+.ruote--sistema {
+  font-family: system-ui, sans-serif;
+  font-size: calc(1.4375rem * var(--scala-testo, 1));
+  font-variant-numeric: tabular-nums;
+  padding-inline: 12%;
+}
+.ruote--sistema::before {
+  background: rgb(120 120 128 / 0.14);
+}
+@supports (animation-timeline: view()) {
+  .ruote--sistema .ruota {
+    perspective: 420px;
+  }
+  .ruote--sistema .ruota__voce > span {
+    animation: gira linear both;
+    animation-timeline: view(block);
+  }
+}
+@keyframes gira {
+  from {
+    transform: rotateX(-72deg) scale(0.86);
+  }
+  50% {
+    transform: none;
+  }
+  to {
+    transform: rotateX(72deg) scale(0.86);
+  }
+}
+
+/* Prova B: ruote di P1, piatte, con i nostri caratteri. */
+.ruote--nostre {
+  background: var(--default);
+  font-family: var(--font-dati);
+  font-stretch: 75%;
+  font-weight: 700;
+  font-size: calc(1.5rem * var(--scala-testo, 1));
+}
+.ruote--nostre::before {
+  inset-inline: 8px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.ruote--nostre .ruota__voce[data-vicina='true'] {
+  font-weight: 800;
+  font-size: calc(1.75rem * var(--scala-testo, 1));
+}
+.estremo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 12px 10px;
+  border-radius: var(--raggio-azione);
+  box-shadow: inset 0 0 0 1px var(--field-border);
+  cursor: pointer;
+}
+.estremo[data-selected] {
+  box-shadow: inset 0 0 0 2px var(--foreground);
+}
+.estremo[data-focus-visible] {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Prova C: elenco, 48 px a riga. Le ore intere pesano di più: si trovano scorrendo con lo sguardo. */
+.elenco-orari {
+  outline: none;
+}
+.elenco-orari section + section {
+  padding-top: 12px;
+}
+.elenco-orari__gruppo {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding-block: 6px;
+  background: var(--overlay);
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+.elenco-orari__riga {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   min-height: 48px;
-  width: 100%;
-  padding-inline: 4px;
-  border-radius: 12px;
+  padding-inline: 12px;
+  margin-inline: -12px;
+  border-radius: var(--raggio-azione);
+  cursor: pointer;
+  outline: none;
+}
+.elenco-orari__ora {
+  min-width: 3.25em;
   font-size: var(--text-base);
   font-variant-numeric: tabular-nums;
 }
-.app .toggle-button.orario[data-selected] {
-  box-shadow: inset 0 0 0 2px var(--foreground);
+.elenco-orari__riga[data-intera='true'] .elenco-orari__ora {
+  font-weight: 700;
 }
+.elenco-orari__riga:is([data-hovered], [data-pressed]) {
+  background: var(--default);
+}
+.elenco-orari__riga[data-selected] {
+  background: var(--lime);
+}
+.elenco-orari__riga[data-selected] .text-muted {
+  color: var(--su-lime);
+}
+.elenco-orari__riga[data-focus-visible] {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
 .app .range-calendar__cell.in-conflitto {
   background: var(--danger-soft);
 }

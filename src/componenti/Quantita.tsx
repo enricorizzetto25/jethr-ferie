@@ -14,7 +14,7 @@ export function Quantita({ tipo, n, misura = 'dati-xl' }: { tipo: Tipo; n: numbe
     <span className="inline-flex flex-wrap items-baseline gap-x-1.5">
       {pezzi.map(([valore, unita]) => (
         <span key={unita} className="inline-flex items-baseline gap-1">
-          <span className={`dati ${misura}`}>{valore}</span> <span className="text-sm font-medium">{unita}</span>
+          <span className={`dati ${misura}`}>{valore}</span> <span className={misura === 'dati-2xl' ? 'text-base font-medium' : 'text-xs font-medium'}>{unita}</span>
         </span>
       ))}
     </span>
