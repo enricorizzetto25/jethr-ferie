@@ -13,11 +13,7 @@ import { apriModulo, cambiaModulo, contestoTelefono, richiesteTelefono, useStato
 import { useDrawer, vai } from '../stato/percorso'
 import { CalendarioGiorno } from './Calendario'
 import { SchermataModulo } from './Modulo'
-import { OrarioElenco } from './orario/OrarioElenco'
-import { OrarioRuote } from './orario/OrarioRuote'
-import { OrarioSistema } from './orario/OrarioSistema'
-
-const SELETTORI = { sistema: OrarioSistema, ruote: OrarioRuote, elenco: OrarioElenco }
+import { ScegliOrario } from './ScegliOrario'
 
 /** Cambiando giorno si tengono solo gli orari ancora liberi. */
 function cambiaGiornoDi(m: ModuloPermesso, giorno: Giorno, occupate: readonly Fascia[]) {
@@ -34,7 +30,6 @@ export function RichiestaPermesso() {
   const [apertoGiorno, cambiaGiorno] = useDrawer('giorno')
   const [apertoOra, cambiaOra] = useDrawer('orario')
   const [parte, imposta] = useState<'da' | 'a'>('da')
-  const Orario = SELETTORI[s.selettore]
 
   return (
     <SchermataModulo tipo="permesso">
@@ -109,7 +104,7 @@ export function RichiestaPermesso() {
               />
             </Foglio>
 
-            <Orario
+            <ScegliOrario
               aperto={apertoOra}
               cambia={cambiaOra}
               giorno={m.giorno}

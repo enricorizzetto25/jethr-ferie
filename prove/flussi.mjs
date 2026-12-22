@@ -64,6 +64,17 @@ async function esegui({ nome, svolgi, opzioni }) {
       if (await p.getByRole('dialog', { name: 'Simula HR' }).count()) await p.goBack()
       await p.waitForTimeout(400)
     },
+    /** Scorre la ruota come un dito: si muove e poi si ferma dove capita. */
+    scorri: async (righe) => {
+      await p.getByRole('spinbutton').evaluate((e, n) => (e.scrollTop += n * e.firstElementChild.offsetHeight + 7), righe)
+      await p.waitForTimeout(500)
+    },
+    ruota: () => p.getByRole('spinbutton').evaluate((e) => `${e.getAttribute('aria-label')} ${e.getAttribute('aria-valuetext')}`),
+    /** Passa da Dalle ad Alle, o il contrario, dentro il foglio. */
+    estremo: async (quale) => {
+      await p.getByRole('dialog').getByText(quale, { exact: true }).tap()
+      await p.waitForTimeout(300)
+    },
     foto: (n) => FOTO && p.screenshot({ path: `${FOTO}/${n}.png` }),
   }
   try {
@@ -126,16 +137,21 @@ prova('compito 3: permesso 14 gennaio dalle 14', async (t) => {
   await t.mese(1)
   await t.tocca(/14 gennaio 2027/)
   await t.tocca(/^Dalle/)
-  await t.tocca(/^14:00/, 'option')
-  await t.vede('Fino a che ora?')
-  await t.tocca(/^18:00/, 'option')
+  await t.scorri(8)
+  uguale(await t.ruota(), 'Dalle 14:00', 'otto mezz’ore dopo le 9:00, senza la pausa')
+  await t.estremo('Alle')
+  uguale(await t.ruota(), 'Alle 15:00', 'la fine propone un’ora dopo')
+  await t.p.getByRole('spinbutton').press('End')
+  await t.p.waitForTimeout(300)
+  await t.foto('s04-orario')
+  await t.tocca('Conferma')
   uguale((await t.riepilogo()).replace(/\n+/g, ' '), '4 h di permesso, restano 21 h 30 min Al 14 gennaio avrai 25 h 30 min.', 'riepilogo')
   await t.foto('s04')
-  // Spostare l’inizio dopo la fine la svuota; se la fine resta valida non la richiede.
+  // Spostando l’inizio la durata resta, finché c’è posto prima delle 18:00.
   await t.tocca(/^Dalle/)
-  await t.tocca(/^15:00/, 'option')
-  await t.p.waitForTimeout(300)
-  uguale(await t.p.getByRole('dialog').count(), 0, 'il foglio si chiude se la fine è ancora valida')
+  await t.scorri(2)
+  await t.vede('3 h di permesso, restano 22 h 30 min')
+  await t.tocca('Conferma')
   await t.tocca('Invia richiesta')
   await t.vede('15:00-18:00, 3 h')
 })
@@ -244,7 +260,10 @@ prova('EC 15: la nuova richiesta sostituisce la vecchia, che non conta nel saldo
   await t.apri('?caso=15')
   await t.vede('2 h di permesso, restano 25 h 30 min')
   await t.tocca(/^Alle/)
-  await t.tocca(/^12:00/, 'option')
+  uguale(await t.ruota(), 'Alle 11:00', 'si apre sull’orario già scelto')
+  await t.p.getByRole('dialog').getByText('12:00', { exact: true }).tap()
+  await t.p.waitForTimeout(300)
+  await t.tocca('Conferma')
   await t.tocca('Invia richiesta')
   await t.tocca('Torna ad Assenze')
   await t.vede('9:00-12:00, 3 h')
@@ -392,92 +411,66 @@ prova('solo tastiera: chiedere un giorno di ferie', async (t) => {
   uguale((await t.riepilogo()).split('\n')[0], '1 giorno lavorativo, ne restano 15,5', 'riepilogo')
 }, { isMobile: false, hasTouch: false })
 
-/* Le tre prove per la scelta dell’ora. Con la definitiva ne resta una. */
+/* Scelta del giorno e dell’orario */
 
-const PROVE = { sistema: /^A\. /, ruote: /^B\. /, elenco: /^C\. / }
-const apriProva = async (t, quale) => {
-  await t.apri()
-  await t.tocca(/Simula HR,/)
-  await t.tocca(PROVE[quale])
-  await t.p.waitForTimeout(400)
-  await t.vede('Richiesta permesso')
-}
-const fascia = async (t) => (await t.p.getByRole('region', { name: 'La tua giornata' }).innerText()).split('\n')[1]
-/** Scorre una ruota come un dito: si muove e poi si ferma dove capita. */
-const scorri = async (t, nome, righe) => {
-  await t.p.getByRole('spinbutton', { name: nome }).evaluate((e, n) => (e.scrollTop += n * e.firstElementChild.offsetHeight + 7), righe)
-  await t.p.waitForTimeout(500)
-}
-const valore = (t, nome) => t.p.getByRole('spinbutton', { name: nome }).getAttribute('aria-valuetext')
-
-prova('ora, prova A: ruote di sistema, un orario alla volta', async (t) => {
-  await apriProva(t, 'sistema')
-  await t.tocca(/^Dalle/)
-  uguale(await valore(t, 'Ora'), '09', 'si parte dall’inizio della giornata')
-  await scorri(t, 'Ora', 5)
-  uguale(await valore(t, 'Ora'), '14', 'dopo lo scorrimento')
-  await scorri(t, 'Ora', 8)
-  uguale(`${await valore(t, 'Ora')}:${await valore(t, 'Minuti')}`, '17:30', 'fuori orario torna all’ultimo inizio possibile')
-  await t.p.getByRole('spinbutton', { name: 'Minuti' }).press('ArrowUp')
-  await t.p.getByRole('dialog').getByText('16', { exact: true }).tap()
-  await t.p.waitForTimeout(400)
-  await t.tocca('Avanti')
-  await t.vede('Fino a che ora?')
-  uguale(await valore(t, 'Ora'), '17', 'la fine propone un’ora dopo')
-  await t.p.getByRole('spinbutton', { name: 'Minuti' }).press('ArrowDown')
-  await t.tocca('Fatto')
-  await t.p.waitForTimeout(300)
-  uguale(await fascia(t), '16:00-17:30', 'orario scelto')
+prova('giorno: cambiando mese il foglio non cambia altezza e le frecce restano ferme', async (t) => {
+  await t.apri('?caso=10')
+  await t.tocca(/^Giorno/)
+  const misura = async () => {
+    const [foglio, freccia] = await Promise.all([t.p.getByRole('dialog').boundingBox(), t.p.locator('.calendar__nav-button[slot=next]').boundingBox()])
+    return [foglio.height, freccia.y].map(Math.round).join(', ')
+  }
+  const gennaio = await misura()
+  for (let i = 0; i < 8; i++) {
+    await t.p.locator('.calendar__nav-button[slot=next]').tap()
+    await t.p.waitForTimeout(100)
+    uguale(await misura(), gennaio, `altezza e frecce dopo ${i + 1} mesi`)
+  }
 })
 
-prova('ora, prova B: Dalle e Alle insieme, la durata resta', async (t) => {
-  await apriProva(t, 'ruote')
+const fascia = async (t) => (await t.p.getByRole('region', { name: 'La tua giornata' }).innerText()).split('\n')[1]
+
+prova('orario: la ruota ha solo orari possibili e chiudere non cambia niente', async (t) => {
+  await t.apri('?caso=10')
   await t.tocca(/^Dalle/)
-  await scorri(t, 'Dalle, ora', 4)
-  await t.vede('1 h di permesso, restano 24 h 30 min')
-  uguale(await valore(t, 'Dalle, ora'), '14', 'la pausa non c’è: dopo le 12 vengono le 14')
-  await t.p.getByRole('dialog').getByText('Alle', { exact: true }).tap()
-  await t.p.waitForTimeout(300)
-  await t.p.getByRole('spinbutton', { name: 'Alle, ora' }).press('End')
-  await t.vede('4 h di permesso, restano 21 h 30 min')
+  const orari = await t.p.getByRole('spinbutton').evaluate((e) => [...e.children].map((x) => x.textContent))
+  uguale(orari.length, 16, 'mezz’ore di lavoro in un giorno')
+  uguale(orari.filter((x) => x.startsWith('13')).length, 0, 'orari dentro la pausa')
+  const prima = await fascia(t)
+  await t.scorri(3)
   await t.p.goBack()
   await t.p.waitForTimeout(400)
-  uguale(await fascia(t), 'orario 9:00-18:00', 'chiudere senza confermare non cambia niente')
-  await t.tocca(/^Dalle/)
-  await t.tocca('Conferma')
-  await t.p.waitForTimeout(300)
-  uguale(await fascia(t), '9:00-10:00', 'orario proposto')
+  uguale(await fascia(t), prima, 'orario dopo aver chiuso')
 })
 
-prova('ora, prova C: tre tocchi, anche dalla tastiera', async (t) => {
-  await apriProva(t, 'elenco')
+prova('orario: solo tastiera', async (t) => {
+  await t.apri('?caso=10')
   await t.tocca(/^Dalle/)
-  await t.tocca(/^16:00/, 'option')
-  await t.tocca(/^17:30.*1 h 30 min/, 'option')
-  await t.p.waitForTimeout(300)
-  uguale(await fascia(t), '16:00-17:30', 'orario scelto')
-  await t.tocca(/^Alle/)
-  uguale(await t.p.getByRole('option', { selected: true }).innerText().then((x) => x.split('\n')[0]), '17:30', 'l’elenco si apre sulla scelta')
-  await t.p.keyboard.press('Tab')
-  await t.p.keyboard.press('Tab')
-  await t.p.getByRole('option', { selected: true }).focus()
-  await t.p.keyboard.press('ArrowDown')
-  await t.p.keyboard.press('Enter')
+  const ruota = t.p.getByRole('spinbutton')
+  await ruota.press('Home')
+  for (let i = 0; i < 3; i++) await ruota.press('ArrowDown')
+  uguale(await t.ruota(), 'Dalle 10:30', 'tre frecce dopo l’inizio')
+  await t.p.getByRole('radio', { name: /^Dalle/ }).press('ArrowRight')
+  await ruota.press('End')
+  uguale(await t.ruota(), 'Alle 18:00', 'fine della giornata')
+  await t.p.getByRole('button', { name: 'Conferma' }).press('Enter')
   await t.p.waitForTimeout(400)
-  uguale(await fascia(t), '16:00-18:00', 'con le frecce e Invio')
+  uguale(await fascia(t), '10:30-18:00', 'orario scelto')
 })
 
-prova('ora: con il mouse la ruota si trascina', async (t) => {
-  await apriProva(t, 'ruote')
+prova('orario: con il mouse la ruota si trascina', async (t) => {
+  await t.apri('?caso=10')
   await t.tocca(/^Dalle/)
-  const r = await t.p.getByRole('spinbutton', { name: 'Dalle, ora' }).boundingBox()
+  await t.p.getByRole('spinbutton').press('Home')
+  await t.p.waitForTimeout(300)
+  const r = await t.p.getByRole('spinbutton').boundingBox()
   await t.p.mouse.move(r.x + 40, r.y + 160)
   await t.p.mouse.down()
   await t.p.mouse.move(r.x + 40, r.y + 100, { steps: 5 })
   await t.p.mouse.move(r.x + 40, r.y + 70, { steps: 5 })
   await t.p.mouse.up()
   await t.p.waitForTimeout(400)
-  uguale(await valore(t, 'Dalle, ora'), '11', 'due righe più giù')
+  uguale(await t.ruota(), 'Dalle 10:00', 'due righe più giù')
 })
 
 /* Accessibilità */
@@ -507,22 +500,17 @@ prova('axe: fogli aperti', async (t) => {
   await controlla(t)
 })
 
-for (const quale of Object.keys(PROVE))
-  prova(`axe e testo 200%: scelta dell’ora, ${quale}`, async (t) => {
-    await apriProva(t, quale)
-    await t.tocca(/^Dalle/)
-    await controlla(t)
-    await t.p.goBack()
-    await t.p.waitForTimeout(400)
-    await t.hr(() => t.tocca('200%', 'radio'))
-    await t.tocca(/^Dalle/)
-    await t.p.waitForTimeout(300)
-    await t.foto(`200-ora-${quale}`)
-    const tagliati = await t.p.getByRole('dialog').evaluate((d) =>
-      [...d.querySelectorAll('*')].filter((e) => !e.childElementCount && e.textContent.trim() && e.getBoundingClientRect().right > innerWidth + 1).map((e) => e.textContent),
-    )
-    uguale(tagliati.join(' | '), '', 'testo fuori dallo schermo')
-  })
+prova('testo 200%: scelta dell’orario', async (t) => {
+  await t.apri('?caso=10')
+  await t.hr(() => t.tocca('200%', 'radio'))
+  await t.tocca(/^Dalle/)
+  await t.p.waitForTimeout(300)
+  await t.foto('200-orario')
+  const tagliati = await t.p.getByRole('dialog').evaluate((d) =>
+    [...d.querySelectorAll('*')].filter((e) => !e.childElementCount && e.textContent.trim() && e.getBoundingClientRect().right > innerWidth + 1).map((e) => e.textContent),
+  )
+  uguale(tagliati.join(' | '), '', 'testo fuori dallo schermo')
+})
 
 for (const [nome, dove] of Object.entries(schermate))
   prova(`testo 200%: ${nome}`, async (t) => {

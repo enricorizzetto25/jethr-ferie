@@ -1,6 +1,6 @@
 import { Calendar, RangeCalendar } from '@heroui/react'
-import type { CalendarDate } from '@internationalized/date'
-import { useContext, useEffect, useRef, useState, type RefCallback } from 'react'
+import { getWeeksInMonth, type CalendarDate } from '@internationalized/date'
+import { useContext, useEffect, useRef, useState, type CSSProperties, type RefCallback } from 'react'
 import { RangeCalendarStateContext, type DateValue } from 'react-aria-components'
 import {
   aData,
@@ -59,14 +59,18 @@ const descrivi =
     else el?.removeAttribute('aria-description')
   }
 
-function Legenda({ mese, ...p }: Comuni & { mese: Giorno }) {
+function impegnateNel(mese: Giorno, p: Comuni) {
   const fine = piuGiorni(primoDelMeseDopo(mese), -1)
-  const righe = impegnate(p)
+  return impegnate(p)
     .filter((r) => inizioDi(r.assenza) <= fine && fineDi(r.assenza) >= mese)
     .sort((a, b) => inizioDi(a.assenza).localeCompare(inizioDi(b.assenza)))
+}
+
+function Legenda({ mese, ...p }: Comuni & { mese: Giorno }) {
+  const righe = impegnateNel(mese, p)
   if (!righe.length) return null
   return (
-    <ul className="flex flex-col gap-1 pt-2 text-xs text-muted">
+    <ul className="flex flex-col gap-1 pt-1 text-xs text-muted">
       {righe.map((r) => (
         <li key={r.id} className="flex items-baseline gap-2">
           <span aria-hidden className="size-1 shrink-0 -translate-y-0.5 rounded-full bg-foreground" />
@@ -156,11 +160,24 @@ interface PropsGiorno extends Comuni {
   scegli: (g: Giorno) => void
 }
 
+/** Quante righe ha la legenda nel mese più pieno tra quelli che si possono aprire. */
+function legendaPiuLunga(min: Giorno, max: Giorno, p: Comuni) {
+  let righe = 0
+  for (let mese = primoDelMese(min); mese <= max; mese = primoDelMeseDopo(mese)) righe = Math.max(righe, impegnateNel(mese, p).length)
+  return righe
+}
+
+/**
+ * Sta in un foglio ancorato in basso: se l’altezza cambiasse con il mese, le frecce si sposterebbero sotto il dito
+ * e il tocco dopo cadrebbe su un giorno, che chiude il foglio. L’altezza è sempre quella del mese più lungo.
+ */
 export function CalendarioGiorno({ giorno, scegli, ...p }: PropsGiorno) {
   const { min, max } = limiti(p.oggi)
   const [vista, imposta] = useState<DateValue>(() => aData(giorno))
+  const mese = primoDelMese(aGiorno(vista))
+  const righe = impegnateNel(mese, p).length
   return (
-    <>
+    <div className="calendario-fermo">
       <Calendar
         aria-label="Giorno del permesso"
         firstDayOfWeek="mon"
@@ -196,8 +213,13 @@ export function CalendarioGiorno({ giorno, scegli, ...p }: PropsGiorno) {
           </Calendar.GridBody>
         </Calendar.Grid>
       </Calendar>
-      <Legenda mese={primoDelMese(aGiorno(vista))} {...p} />
-    </>
+      <Legenda mese={mese} {...p} />
+      <div
+        aria-hidden
+        className="calendario-fermo__resto"
+        style={{ '--settimane': 6 - getWeeksInMonth(vista, 'it-IT', 'mon'), '--righe': legendaPiuLunga(min, max, p) - righe } as CSSProperties}
+      />
+    </div>
   )
 }
 

@@ -25,8 +25,6 @@ import { dopo, giornoDi, giornoDopo, istante } from './tempo'
 export type Rete = 'buona' | 'lenta' | 'errore' | 'assente'
 export type Notifiche = 'da-chiedere' | 'attive' | 'rimandate' | 'negate'
 export type Testo = 100 | 130 | 200
-/** Tre prove per la scelta dell’ora, da confrontare: resta quella che vince. */
-export type Selettore = 'sistema' | 'ruote' | 'elenco'
 
 interface ComuneModulo {
   nota: string
@@ -73,7 +71,6 @@ export interface Stato {
   avviso: Avviso | null
   permessiAttivi: boolean
   testo: Testo
-  selettore: Selettore
   modulo: Modulo | null
   /** Il server accetta una sola richiesta anche se l’invio parte due volte (EC 17). */
   invio: boolean
@@ -84,7 +81,7 @@ export interface Stato {
   prossimoId: number
 }
 
-const VERSIONE = 4
+const VERSIONE = 5
 const CHIAVE = 'jethr-ferie'
 
 export function iniziale(scenario: IdScenario = 'predefinito'): Stato {
@@ -104,7 +101,6 @@ export function iniziale(scenario: IdScenario = 'predefinito'): Stato {
     avviso: null,
     permessiAttivi: true,
     testo: 100,
-    selettore: 'elenco',
     modulo: null,
     invio: false,
     destinazione: null,
@@ -357,19 +353,12 @@ export const avantiUnGiorno = () => sposta(giornoDopo(negozio.stato.adesso))
 export const avantiUnMese = () => sposta(istante(primoDelMeseDopo(giornoDi(negozio.stato.adesso)), 9 * 60 + 5))
 
 export const impostaTesto = (testo: Testo) => negozio.cambia({ testo })
-/** Cambia prova e apre un permesso vuoto, così si confrontano partendo dallo stesso punto. */
-export const provaSelettore = (selettore: Selettore) =>
-  riparti('predefinito', {
-    selettore,
-    destinazione: '/richiesta/permesso',
-    modulo: { tipo: 'permesso', giorno: '2027-01-14', nota: '', toccato: false },
-  })
 export const impostaPermessi = (permessiAttivi: boolean) => negozio.cambia({ permessiAttivi })
 
-/** Riparte da uno scenario. Il testo ingrandito e il selettore restano: li ha scelti chi guarda. */
+/** Riparte da uno scenario. Il testo ingrandito resta: l’ha scelto chi guarda. */
 export function riparti(scenario: IdScenario = 'predefinito', extra: Partial<Stato> = {}) {
   tentativo++
-  const { testo, selettore, giro } = negozio.stato
-  const nuovo = { ...iniziale(scenario), testo, selettore, giro: giro + 1, destinazione: '/assenze', ...extra }
+  const { testo, giro } = negozio.stato
+  const nuovo = { ...iniziale(scenario), testo, giro: giro + 1, destinazione: '/assenze', ...extra }
   negozio.cambia({ ...nuovo, istantanea: senzaRete(nuovo) ? nuovo.richieste : null })
 }

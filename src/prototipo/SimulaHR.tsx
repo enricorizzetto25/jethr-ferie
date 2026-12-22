@@ -12,22 +12,13 @@ import {
   cambiaRete,
   contestoHR,
   impostaTesto,
-  provaSelettore,
   riparti,
   useStato,
   type Rete,
-  type Selettore,
   type Testo,
 } from '../stato/negozio'
 import { giornoDi } from '../stato/tempo'
 import { apriCaso, CASI, type Caso } from './casi'
-
-/** Resta quella che vince: poi questo blocco e le altre due si tolgono. */
-const PROVE: [Selettore, string][] = [
-  ['sistema', 'A. Ruote di sistema'],
-  ['ruote', 'B. P1 del Crazy 8'],
-  ['elenco', 'C. Elenco con la durata'],
-]
 
 /**
  * Il lato che il brief non chiede di disegnare, ma senza il quale lo stato di una richiesta non cambia mai.
@@ -42,23 +33,6 @@ export function SimulaHR() {
   }
   return (
     <div className="flex flex-col gap-6">
-      <Blocco titolo="Scelta dell’ora, tre prove" nota="Apri una prova e tocca Dalle o Alle. Si parte sempre da un permesso vuoto.">
-        <div className="flex flex-col gap-2">
-          {PROVE.map(([v, nome]) => (
-            <Button
-              key={v}
-              variant="outline"
-              fullWidth
-              className="justify-between"
-              onPress={() => provaSelettore(v)}
-            >
-              {nome}
-              {s.selettore === v && <span className="text-xs text-muted">in uso</span>}
-            </Button>
-          ))}
-        </div>
-      </Blocco>
-
       <Blocco titolo="Richieste da approvare" nota={daDecidere.length === 1 ? '1 in attesa' : `${daDecidere.length} in attesa`}>
         {daDecidere.length === 0 ? (
           <p className="text-sm text-muted">Niente da decidere. Invia una richiesta dal telefono e la trovi qui.</p>

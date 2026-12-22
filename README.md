@@ -59,7 +59,7 @@ Tre regole che nei disegni non c'erano:
 
 ## Accessibilità
 
-Obiettivo WCAG 2.2 AA. Verificato con prove automatiche: contrasti e nomi accessibili (axe), testo al 200% senza scorrimento orizzontale (1.4.4, 1.4.10), scelta delle date da tastiera (2.1.1), stato mai affidato al solo colore (1.4.1). Aree di tocco di 44 px.
+Obiettivo WCAG 2.2 AA. Verificato con prove automatiche: contrasti e nomi accessibili (axe), testo al 200% senza scorrimento orizzontale (1.4.4, 1.4.10), scelta delle date da tastiera (2.1.1), stato mai affidato al solo colore (1.4.1). Aree di tocco di 44 px. La ruota degli orari non chiede per forza di scorrere: si può toccare un orario vicino o usare le frecce (2.5.7).
 
 ## Com'è fatto
 
@@ -68,7 +68,7 @@ React, TypeScript, Vite e [HeroUI](https://heroui.com), lo stesso kit usato in F
 ```
 src/dominio/      regole: calendario, orario, saldi, stati, testi
 src/stato/        dati nel browser, percorsi e tasto Indietro
-src/componenti/   StatusChip, BalanceCard, RequestRow, RequestCard, Timeline…
+src/componenti/   StatusChip, BalanceCard, RequestRow, Timeline, TimeWheel…
 src/schermate/    S01 Assenze … S08 Dettaglio saldo
 src/prototipo/    pagina di presentazione, Simula HR, casi pronti
 src/stili/        colori e caratteri del file Figma

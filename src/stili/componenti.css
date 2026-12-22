@@ -151,6 +151,16 @@
   background: #fff;
 }
 
+/* Nel foglio il calendario ha sempre l’altezza del mese più lungo: le frecce restano sotto il dito. */
+.calendario-fermo {
+  container-type: inline-size;
+}
+.calendario-fermo__resto {
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+  height: calc(var(--settimane) * min(46px, 100cqw / 7) + var(--righe) * (1lh + 4px));
+}
+
 /* Mezza giornata: spunta più colore, area di tocco 44. */
 .app .toggle-button {
   height: auto;
@@ -284,45 +294,50 @@
   grid-area: 1 / 2;
 }
 
-/* Ruote per l’orario: cinque righe con il valore scelto al centro. */
-.ruote {
+/* TimeWheel: cinque righe, l’orario scelto al centro. La fascia bianca resta ferma, scorre la colonna. */
+.time-wheel {
   --riga: max(44px, calc(2.25rem * var(--scala-testo, 1)));
   position: relative;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  border-radius: var(--raggio-riquadro);
   isolation: isolate;
+  border-radius: var(--raggio-riquadro);
+  background: var(--default);
+  font-family: var(--font-dati);
+  font-stretch: 75%;
+  font-weight: 700;
+  font-size: calc(1.5rem * var(--scala-testo, 1));
 }
-.ruote::before {
+.time-wheel::before {
   content: '';
   position: absolute;
   z-index: -1;
-  inset: calc(50% - var(--riga) / 2) 0 auto;
+  inset: calc(50% - var(--riga) / 2) 8px auto;
   height: var(--riga);
   border-radius: var(--raggio-azione);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--border);
 }
-.ruota {
+.time-wheel__times {
   height: calc(var(--riga) * 5);
   padding-block: calc(var(--riga) * 2);
   overflow-y: scroll;
   overscroll-behavior: contain;
   scroll-snap-type: y mandatory;
   scrollbar-width: none;
+  border-radius: inherit;
   outline: none;
 }
-.ruota[data-trascina] {
+.time-wheel__times[data-trascina] {
   scroll-snap-type: none;
   cursor: grabbing;
 }
-.ruota::-webkit-scrollbar {
+.time-wheel__times::-webkit-scrollbar {
   display: none;
 }
-.ruota:focus-visible {
+.time-wheel__times:focus-visible {
   outline: 2px solid var(--focus);
-  outline-offset: -2px;
-  border-radius: var(--raggio-azione);
+  outline-offset: 2px;
 }
-.ruota__voce {
+.time-wheel__item {
   display: grid;
   place-items: center;
   height: var(--riga);
@@ -331,63 +346,14 @@
   user-select: none;
   color: var(--muted);
 }
-.ruota__voce[data-vicina='true'] {
+.time-wheel__item[data-selected='true'] {
   color: var(--foreground);
-}
-.ruota__voce[data-spenta='true'] {
-  color: #a9aeaa;
-  cursor: default;
-}
-
-/* Prova A: aspetto di iOS, carattere di sistema e ruota curva. */
-.ruote--sistema {
-  font-family: system-ui, sans-serif;
-  font-size: calc(1.4375rem * var(--scala-testo, 1));
-  font-variant-numeric: tabular-nums;
-  padding-inline: 12%;
-}
-.ruote--sistema::before {
-  background: rgb(120 120 128 / 0.14);
-}
-@supports (animation-timeline: view()) {
-  .ruote--sistema .ruota {
-    perspective: 420px;
-  }
-  .ruote--sistema .ruota__voce > span {
-    animation: gira linear both;
-    animation-timeline: view(block);
-  }
-}
-@keyframes gira {
-  from {
-    transform: rotateX(-72deg) scale(0.86);
-  }
-  50% {
-    transform: none;
-  }
-  to {
-    transform: rotateX(72deg) scale(0.86);
-  }
-}
-
-/* Prova B: ruote di P1, piatte, con i nostri caratteri. */
-.ruote--nostre {
-  background: var(--default);
-  font-family: var(--font-dati);
-  font-stretch: 75%;
-  font-weight: 700;
-  font-size: calc(1.5rem * var(--scala-testo, 1));
-}
-.ruote--nostre::before {
-  inset-inline: 8px;
-  background: var(--surface);
-  box-shadow: inset 0 0 0 1px var(--border);
-}
-.ruote--nostre .ruota__voce[data-vicina='true'] {
   font-weight: 800;
   font-size: calc(1.75rem * var(--scala-testo, 1));
 }
-.estremo {
+
+/* TimeValue: Dalle e Alle sopra la ruota. Il bordo spesso dice quale si sta muovendo. */
+.time-value {
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -396,61 +362,12 @@
   box-shadow: inset 0 0 0 1px var(--field-border);
   cursor: pointer;
 }
-.estremo[data-selected] {
+.time-value[data-selected] {
   box-shadow: inset 0 0 0 2px var(--foreground);
 }
-.estremo[data-focus-visible] {
+.time-value[data-focus-visible] {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
-}
-
-/* Prova C: elenco, 48 px a riga. Le ore intere pesano di più: si trovano scorrendo con lo sguardo. */
-.elenco-orari {
-  outline: none;
-}
-.elenco-orari section + section {
-  padding-top: 12px;
-}
-.elenco-orari__gruppo {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  padding-block: 6px;
-  background: var(--overlay);
-  color: var(--muted);
-  font-size: var(--text-xs);
-}
-.elenco-orari__riga {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 48px;
-  padding-inline: 12px;
-  margin-inline: -12px;
-  border-radius: var(--raggio-azione);
-  cursor: pointer;
-  outline: none;
-}
-.elenco-orari__ora {
-  min-width: 3.25em;
-  font-size: var(--text-base);
-  font-variant-numeric: tabular-nums;
-}
-.elenco-orari__riga[data-intera='true'] .elenco-orari__ora {
-  font-weight: 700;
-}
-.elenco-orari__riga:is([data-hovered], [data-pressed]) {
-  background: var(--default);
-}
-.elenco-orari__riga[data-selected] {
-  background: var(--lime);
-}
-.elenco-orari__riga[data-selected] .text-muted {
-  color: var(--su-lime);
-}
-.elenco-orari__riga[data-focus-visible] {
-  outline: 2px solid var(--focus);
-  outline-offset: -2px;
 }
 
 .app .range-calendar__cell.in-conflitto {
