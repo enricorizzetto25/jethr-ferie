@@ -87,7 +87,7 @@
   --field-shadow: 0 0 #0000;
   --overlay-shadow: 0 0 0 1px var(--border), 0 12px 32px rgb(17 21 10 / 0.12);
 
-  /* Raggi: 12 i riquadri, 8 quello che si tocca, 6 i chip. --radius è la base di HeroUI (2xl = 12). */
+  /* Raggi: 12 i riquadri, 8 quello che si tocca, 6 i chip. La tab bar è una capsula. --radius è la base di HeroUI (2xl = 12). */
   --radius: 6px;
   --raggio-riquadro: 12px;
   --raggio-azione: 8px;
@@ -121,7 +121,7 @@ body {
 }
 @utility dati-2xl {
   font-size: calc(4.5rem * var(--scala-dati, var(--scala-testo, 1)));
-  line-height: 0.95;
+  line-height: 1;
 }
 @utility dati-xl {
   font-size: calc(3rem * var(--scala-dati, var(--scala-testo, 1)));
