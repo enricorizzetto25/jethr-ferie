@@ -6,6 +6,8 @@ Prototipo interattivo per la design challenge di Jet HR: un dipendente chiede fe
 
 ## Provarlo
 
+Online: **https://jethr-ferie-t6pp.vercel.app/**
+
 | Dove | Cosa vedi |
 |---|---|
 | Computer | Il telefono di Giulia al centro, il racconto in otto passi a sinistra, **Simula HR** a destra |
