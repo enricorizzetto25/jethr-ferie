@@ -64,7 +64,7 @@ export function DettaglioSaldo({ tipo }: { tipo: Tipo }) {
         </Righe>
       </Sezione>
 
-      <Sezione titolo="Prossimi movimenti">
+      <Sezione titolo="Come cambierà il saldo">
         <Righe>
           {movimenti.map((m) => (
             <Riga
