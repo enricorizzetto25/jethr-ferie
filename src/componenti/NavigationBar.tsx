@@ -20,14 +20,14 @@ export function NavigationBar({ titolo, rif, azione = 'indietro', destra }: Prop
           <Button
             onPress={() => indietro()}
             aria-label={`Indietro, ${da}`}
-            className="fuoco -ml-2 flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg pr-2 pl-1 text-base"
+            className="fuoco tocco-testo -ml-2 gap-1.5 pl-1 text-base"
           >
             <ChevronLeft aria-hidden width={18} height={18} className="shrink-0" />
             {da}
           </Button>
         )}
         {azione === 'annulla' && (
-          <Button onPress={() => indietro()} className="azione-testo -ml-1 px-1 text-base">
+          <Button onPress={() => indietro()} className="fuoco tocco-testo sottolineato -ml-2 text-base">
             Annulla
           </Button>
         )}

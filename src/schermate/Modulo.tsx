@@ -101,7 +101,7 @@ export function SchermataModulo<T extends Modulo['tipo']>({
         modulo.bozza &&
         !invio && (
           <Azione
-            className="azione-testo px-1 text-base"
+            className="fuoco tocco-testo sottolineato -mr-2 text-base"
             onPress={() => {
               eliminaBozza(modulo.bozza!)
               indietro()

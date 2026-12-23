@@ -75,6 +75,8 @@ src/stili/        colori e caratteri del file Figma
 prove/            prove dei flussi nel browser
 ```
 
+L'effetto al tocco segue una regola sola, scritta in cima a `src/stili/componenti.css`: chi ha un riquadro lo riempie tutto, una voce dentro un elenco lascia 4 px su ogni lato con raggio 8 (12 meno 4), un testo senza riquadro ha 8 px ai lati. Cambia il colore, mai la misura.
+
 ## Cosa resta aperto
 
 - Non l'ha ancora provato nessuna persona, né un lettore di schermo reale. Il piano di test è in Figma, pagina 01.

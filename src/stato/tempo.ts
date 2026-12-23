@@ -15,4 +15,14 @@ export function dopo(adesso: string, minuti: number): string {
   return istante(eLavorativo(g) && minutiDi(adesso) < 9 * 60 ? g : prossimoLavorativo(g), 9 * 60 + 5)
 }
 
+/**
+ * I calendari di HeroUI cercano «oggi» nell’orologio del computer, che non è il giorno del prototipo:
+ * qui lo si sposta. È uno scarto fisso, quindi le durate misurate dalle librerie restano giuste.
+ */
+const oraVera = Date.now.bind(Date)
+export function regolaOrologio(adesso: string) {
+  const scarto = new Date(adesso).getTime() - oraVera()
+  Date.now = () => oraVera() + scarto
+}
+
 export const giornoDopo = (adesso: string) => istante(piuGiorni(giornoDi(adesso), 1), minutiDi(adesso))

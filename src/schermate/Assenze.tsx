@@ -110,7 +110,7 @@ export function Assenze() {
             <Sezione
               titolo="Ultime richieste"
               azione={
-                <Collegamento verso="/storico" da="Assenze" className="azione-testo fuoco -my-2.5 gap-1.5 px-1 text-base">
+                <Collegamento verso="/storico" da="Assenze" className="fuoco tocco-testo sottolineato -my-2.5 gap-1.5 pr-1 text-base">
                   Vedi tutte
                   <ChevronRight aria-hidden width={16} height={16} />
                 </Collegamento>

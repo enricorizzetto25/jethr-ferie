@@ -14,7 +14,7 @@ export function RequestRow({ richiesta: r, da }: { richiesta: Richiesta; da: str
         verso={bozza ? `/richiesta/${r.assenza.tipo}` : `/richieste/${r.id}`}
         da={da}
         onClick={bozza ? () => apriModulo(moduloDa(r, 'bozza')) : undefined}
-        className="fuoco flex min-h-14 items-center gap-3 rounded-2xl px-4 py-2 hover:bg-default/60"
+        className="fuoco tocco flex min-h-14 items-center gap-3 px-3 py-2"
       >
         <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1.5">
           <span className="min-w-[9.5rem] flex-1">
@@ -34,7 +34,7 @@ export function RequestRow({ richiesta: r, da }: { richiesta: Richiesta; da: str
 
 export function RequestList({ richieste, da }: { richieste: Richiesta[]; da: string }) {
   return (
-    <ul className="flex flex-col rounded-2xl bg-surface py-1 shadow-surface">
+    <ul className="lista">
       {richieste.map((r) => (
         <RequestRow key={r.id} richiesta={r} da={da} />
       ))}

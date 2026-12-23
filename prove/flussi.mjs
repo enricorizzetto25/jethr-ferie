@@ -32,6 +32,8 @@ async function esegui({ nome, svolgi, opzioni }) {
   })
   const p = await contesto.newPage()
   p.setDefaultTimeout(4000)
+  // Il primo caricamento dal server di sviluppo può essere lento: non è quello che si prova.
+  p.setDefaultNavigationTimeout(15000)
   const errori = []
   p.on('console', (m) => m.type() === 'error' && errori.push(m.text()))
   p.on('pageerror', (e) => errori.push(e.message))
@@ -454,6 +456,15 @@ prova('giorno: cambiando mese il foglio non cambia altezza e le frecce restano f
 
 const fascia = async (t) => (await t.p.getByRole('region', { name: 'La tua giornata' }).innerText()).split('\n')[1]
 
+prova('giorno: oggi è il giorno del prototipo, non quello del computer', async (t) => {
+  const segnato = () => t.p.locator('[data-today]').evaluateAll((e) => e.map((x) => x.getAttribute('aria-label') ?? x.querySelector('[aria-label]')?.getAttribute('aria-label')).join())
+  await t.apri('#/richiesta/ferie')
+  uguale(await segnato(), 'Oggi, martedì 22 dicembre 2026', 'giorno segnato')
+  await t.apri('#/richiesta/permesso')
+  await t.tocca(/^Giorno/)
+  uguale(await segnato(), 'Oggi, martedì 22 dicembre 2026', 'giorno segnato nel foglio')
+})
+
 prova('orario: la ruota ha solo orari possibili e chiudere non cambia niente', async (t) => {
   await t.apri('?caso=10')
   await t.tocca(/^Dalle/)
@@ -535,6 +546,80 @@ prova('testo 200%: scelta dell’orario', async (t) => {
   )
   uguale(tagliati.join(' | '), '', 'testo fuori dallo schermo')
 })
+
+// Effetto al tocco: ogni elemento reagisce al puntatore e alla pressione, senza cambiare misura.
+const conIlMouse = { isMobile: false, hasTouch: false }
+const apriFoglio = (nome) => (t) => t.p.getByRole('button', { name: nome }).first().click()
+const conEffetto = {
+  S01: ['#/assenze'],
+  S02: ['#/assenze', apriFoglio('Nuova richiesta')],
+  S03: ['#/richiesta/ferie'],
+  S04: ['#/richiesta/permesso'],
+  'S04 giorno': ['#/richiesta/permesso', apriFoglio(/^Giorno/)],
+  'S04 ora': ['#/richiesta/permesso', apriFoglio(/^Dalle/)],
+  S06: ['#/assenze', (t) => t.p.locator('main li a').nth(1).click()],
+  S07: ['#/storico'],
+  'S07 filtro': ['#/storico', apriFoglio('Filtra per anno')],
+}
+for (const [nome, [dove, prepara]] of Object.entries(conEffetto))
+  prova(`effetto: ${nome}`, async (t) => {
+    const { p } = t
+    await t.apri(`?vista=app${dove}`)
+    await prepara?.(t)
+    await p.waitForTimeout(500)
+    const foglio = p.getByRole('dialog')
+    const dentro = (await foglio.count()) ? foglio : p.locator('body')
+
+    // Le voci di un elenco lasciano lo stesso margine su ogni lato, e il raggio segue quello del riquadro.
+    const sbilanciate = await dentro.locator('.lista').evaluateAll((liste) =>
+      liste.flatMap((lista) => {
+        const l = lista.getBoundingClientRect()
+        const voci = [...lista.querySelectorAll('.tocco')]
+        const raggio = parseFloat(getComputedStyle(lista).borderRadius)
+        const margini = voci.flatMap((v) => [v.getBoundingClientRect().left - l.left, l.right - v.getBoundingClientRect().right])
+        margini.push(voci[0].getBoundingClientRect().top - l.top, l.bottom - voci.at(-1).getBoundingClientRect().bottom)
+        const giusti = margini.every((m) => Math.abs(m - margini[0]) < 0.6)
+        const concentrici = voci.every((v) => parseFloat(getComputedStyle(v).borderRadius) === raggio - Math.round(margini[0]))
+        return giusti && concentrici ? [] : [margini.map((m) => m.toFixed(1)).join('/')]
+      }),
+    )
+    uguale(sbilanciate.join(' | '), '', 'margini dell’effetto')
+
+    const elementi = await dentro
+      .locator('a[href], button:not(:disabled), .checkbox, .calendar__cell:not([data-disabled]), .range-calendar__cell:not([data-disabled])')
+      .all()
+    const fermi = []
+    let giorni = 0
+    for (const e of elementi) {
+      const { nome: chi, giorno, salta } = await e.evaluate((x) => ({
+        nome: (x.getAttribute('aria-label') ?? x.textContent).slice(0, 40),
+        giorno: x.className.includes('calendar__cell'),
+        salta: !!x.closest('.sr-only, [data-outside-month]') || x.hasAttribute('data-selected') || !x.checkVisibility(),
+      }))
+      // Dei giorni ne bastano tre: sono tutti lo stesso componente.
+      if (salta || (giorno && ++giorni > 3)) continue
+      await p.mouse.move(1, 1)
+      await e.scrollIntoViewIfNeeded()
+      const r = await e.boundingBox()
+      if (!r || r.width < 8) continue
+      const scatta = async () => {
+        await p.waitForTimeout(170)
+        return (await p.screenshot({ clip: r })).toString('base64')
+      }
+      const riposo = await scatta()
+      await p.mouse.move(r.x + r.width / 2, r.y + r.height / 2)
+      const sopra = await scatta()
+      await p.mouse.down()
+      const premuto = await scatta()
+      const misura = await e.boundingBox()
+      await p.mouse.move(1, 1)
+      await p.mouse.up()
+      if (sopra === riposo) fermi.push(`${chi}: niente con il puntatore`)
+      if (premuto === sopra) fermi.push(`${chi}: niente alla pressione`)
+      if (['x', 'y', 'width', 'height'].some((k) => Math.abs(misura[k] - r[k]) > 0.1)) fermi.push(`${chi}: cambia misura`)
+    }
+    uguale(fermi.join(' | '), '', 'elementi senza effetto')
+  }, conIlMouse)
 
 for (const [nome, dove] of Object.entries(schermate))
   prova(`testo 200%: ${nome}`, async (t) => {

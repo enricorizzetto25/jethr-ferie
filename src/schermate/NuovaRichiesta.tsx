@@ -18,7 +18,7 @@ export function NuovaRichiesta({ aperto, cambia }: { aperto: boolean; cambia: (a
   }
   return (
     <Foglio aperto={aperto} cambia={cambia} titolo="Nuova richiesta">
-      <div className="flex flex-col rounded-2xl py-1 shadow-surface">
+      <div className="lista">
         {(['ferie', 'permesso'] as const).map((tipo) => {
           const spento = tipo === 'permesso' && !s.permessiAttivi
           return (
@@ -26,7 +26,7 @@ export function NuovaRichiesta({ aperto, cambia }: { aperto: boolean; cambia: (a
               key={tipo}
               onPress={() => scegli(tipo)}
               isDisabled={spento}
-              className="fuoco flex min-h-15 cursor-pointer items-center gap-3 rounded-2xl px-4 py-2 text-left hover:bg-default/60 disabled:cursor-default disabled:text-[#8a908c]"
+              className="fuoco tocco flex min-h-15 items-center gap-3 px-3 py-2 text-left disabled:cursor-default disabled:text-[#8a908c]"
             >
               <span className="flex flex-1 flex-wrap items-center justify-between gap-x-3">
                 <span>

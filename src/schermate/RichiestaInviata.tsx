@@ -61,11 +61,11 @@ export function RichiestaInviata({ id }: { id: string }) {
           <h2 id="notifiche" className="text-sm font-medium">
             Vuoi sapere subito quando l’HR risponde?
           </h2>
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <Button variant="outline" onPress={() => imposta(true)}>
               Attiva notifiche
             </Button>
-            <Azione className="azione-testo px-1 text-base" onPress={() => impostaNotifiche('rimandate')}>
+            <Azione className="fuoco tocco-testo sottolineato text-base" onPress={() => impostaNotifiche('rimandate')}>
               Non ora
             </Azione>
           </div>

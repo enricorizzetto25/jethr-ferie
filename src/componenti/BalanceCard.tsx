@@ -10,7 +10,7 @@ export function BalanceCard({ tipo, saldo, nota }: { tipo: Tipo; saldo: number; 
     <Collegamento
       verso={`/saldo/${tipo === 'ferie' ? 'ferie' : 'permessi'}`}
       da="Assenze"
-      className={`fuoco flex flex-col gap-1 rounded-2xl p-4 ${pieno ? 'bg-lime' : 'bg-surface shadow-surface'}`}
+      className={`fuoco tocco flex flex-col gap-1 rounded-2xl p-4 ${pieno ? 'tocco--lime' : 'tocco--bianco shadow-surface'}`}
     >
       <span className="flex items-center justify-between text-sm font-medium">
         {tipo === 'ferie' ? 'Ferie' : 'Permessi'}

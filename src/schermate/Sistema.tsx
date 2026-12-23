@@ -63,9 +63,9 @@ export function NotificaEsito() {
   return (
     <div role="status" className="pointer-events-none fixed inset-x-0 top-0 z-[2147483001] p-2 pt-[max(8px,env(safe-area-inset-top))]">
       {r && s.avviso && (
-        <div className="scende pointer-events-auto flex items-start gap-1 rounded-2xl bg-surface p-3 shadow-overlay">
+        <div className="scende pointer-events-auto flex items-start gap-1 rounded-2xl bg-surface p-1 shadow-overlay">
           <Button
-            className="fuoco flex flex-1 cursor-pointer items-start gap-3 rounded-xl text-left"
+            className="fuoco tocco flex flex-1 items-start gap-3 p-2 text-left"
             onPress={() => {
               chiudiAvviso()
               vai(`/richieste/${r.id}`, { da: 'Assenze' })
@@ -79,7 +79,7 @@ export function NotificaEsito() {
               <span className="block text-sm">{testo(r.assenza, s.avviso.esito).corpo}</span>
             </span>
           </Button>
-          <Button aria-label="Chiudi la notifica" onPress={chiudiAvviso} className="fuoco -m-1 grid size-11 shrink-0 cursor-pointer place-items-center rounded-full">
+          <Button aria-label="Chiudi la notifica" onPress={chiudiAvviso} className="fuoco tocco grid size-11 shrink-0 place-items-center">
             <Xmark aria-hidden width={16} height={16} />
           </Button>
         </div>

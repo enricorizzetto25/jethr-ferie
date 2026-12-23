@@ -25,21 +25,136 @@
   width: 44px;
   padding: 0;
 }
-/* Link e azioni leggere: sottolineati, così si riconoscono senza il colore (WCAG 1.4.1). */
-.azione-testo {
-  min-height: 44px;
+/* Il filtro attivo è grigio anche con il puntatore sopra: un passo più scuro, non più chiaro. */
+.app .button--attivo {
+  --button-bg: var(--dove);
+  --button-bg-hover: var(--dove-hover);
+  --button-bg-pressed: var(--dove-pressed);
+}
+
+/*
+ * Effetto al tocco: una regola sola, perché l’area evidenziata sia sempre in proporzione al suo riquadro.
+ *  1. Chi ha un riquadro suo lo riempie tutto, con lo stesso raggio (.tocco).
+ *  2. Una voce dentro un riquadro lascia 4 px su ogni lato: raggio 12 - 4 = 8 (.lista > .tocco).
+ *  3. Un testo senza riquadro ha 8 px ai lati e 6 sopra e sotto; l’area di tocco resta 44 (.tocco-testo).
+ *  4. Cambia solo il colore. Il 97% di HeroUI toglie 11 px in larghezza e 1 in altezza a un pulsante largo.
+ */
+.app {
+  -webkit-tap-highlight-color: transparent;
+}
+.tocco {
+  --tocco: transparent;
+  --tocco-hover: var(--default);
+  --tocco-pressed: var(--default-hover);
+  border-radius: var(--raggio-azione);
+  background-color: var(--tocco);
+  transition: background-color 120ms ease-out;
+  cursor: pointer;
+  user-select: none;
+}
+.tocco--lime {
+  --tocco: var(--lime);
+  --tocco-hover: var(--accent-soft-hover);
+  --tocco-pressed: var(--accent-soft-pressed);
+}
+.tocco--bianco {
+  --tocco: var(--surface);
+}
+@media (hover: hover) {
+  .tocco:not(:disabled):hover {
+    background-color: var(--tocco-hover);
+  }
+}
+.tocco:not(:disabled):is(:active, [data-pressed]:not([aria-expanded='true'])) {
+  background-color: var(--tocco-pressed);
+}
+.lista {
+  display: flex;
+  flex-direction: column;
+  padding: 4px;
+  border-radius: var(--raggio-riquadro);
+  background: var(--surface);
+  box-shadow: var(--surface-shadow);
+}
+.lista .fuoco {
+  outline-offset: -2px;
+}
+
+.tocco-testo {
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
+  min-height: 44px;
+  padding-inline: 8px;
+  border-radius: var(--raggio-azione);
+  cursor: pointer;
+  user-select: none;
+}
+.tocco-testo::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 4px 0;
+  border-radius: inherit;
+  transition: background-color 120ms ease-out;
+}
+@media (hover: hover) {
+  .tocco-testo:hover::before {
+    background-color: var(--default);
+  }
+}
+.tocco-testo:is(:active, [data-pressed])::before {
+  background-color: var(--default-hover);
+}
+/* Link e azioni leggere: sottolineati, così si riconoscono senza il colore (WCAG 1.4.1). */
+.sottolineato {
   text-decoration: underline;
   text-underline-offset: 3px;
   text-decoration-thickness: 1px;
-  cursor: pointer;
-  border-radius: var(--raggio-chip);
-  outline: none;
 }
-.azione-testo[data-focus-visible] {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
+
+.app :is(.button, .toggle-button, .close-button, .calendar__cell, .calendar__nav-button, .range-calendar__nav-button):is(:active, [data-pressed='true']) {
+  transform: none;
+}
+.app .range-calendar__cell:is(:active, [data-pressed='true']) .range-calendar__cell-button {
+  scale: none;
+}
+.app .button--primary {
+  --button-bg-pressed: var(--accent-pressed);
+}
+.app .button--danger {
+  --button-bg-pressed: var(--danger-pressed);
+}
+.app .button--danger-soft {
+  --button-bg-pressed: var(--danger-soft-pressed);
+}
+.app .button--outline:not(.button--attivo) {
+  --button-bg-hover: var(--default);
+  --button-bg-pressed: var(--default-hover);
+}
+.app .toggle-button {
+  --toggle-button-bg-pressed: var(--dove);
+  --toggle-button-bg-selected-pressed: var(--accent-soft-pressed);
+}
+/* Nel kit, con il puntatore, «sopra» vince su «premuto»: qui premere si vede sempre. */
+.app .button:is(:active, [data-pressed='true']:not([aria-expanded='true'])) {
+  background-color: var(--button-bg-pressed);
+}
+.app .toggle-button:is(:active, [data-pressed='true']) {
+  background-color: var(--toggle-button-bg-pressed);
+}
+.app .toggle-button[data-selected='true']:is(:active, [data-pressed='true']) {
+  background-color: var(--toggle-button-bg-selected-pressed);
+}
+.app :is(.close-button, .calendar__nav-button, .range-calendar__nav-button):is(:active, [data-pressed='true']) {
+  background-color: var(--default-hover);
+}
+.app .close-button:is(:active, [data-pressed='true']) {
+  background-color: var(--dove-pressed);
+}
+.app .textarea {
+  --color-field-hover: var(--default);
 }
 
 .app .card,
@@ -104,6 +219,7 @@
 .app .range-calendar__cell,
 .app .calendar__cell {
   opacity: 1;
+  user-select: none;
 }
 .app .range-calendar__cell-button,
 .app .calendar__cell {
@@ -115,7 +231,7 @@
   margin-block: 1px;
 }
 .app .range-calendar__cell-button {
-  width: min(100%, 46px);
+  width: 100%;
 }
 .app :is(.range-calendar__cell, .calendar__cell):is([data-unavailable], [data-disabled]):not([data-selected]) {
   color: #8a908c;
@@ -134,6 +250,16 @@
 .app .calendar__cell[data-today]:not([data-selected]) {
   background: var(--dove);
   color: var(--foreground);
+}
+.app .range-calendar__cell[data-today][data-hovered]:not([data-selection-start], [data-selection-end], [data-selected]) .range-calendar__cell-button,
+.app .calendar__cell[data-today][data-hovered]:not([data-selected]) {
+  background: var(--dove-hover);
+}
+.app .calendar__cell[data-pressed]:not([data-selected]) {
+  background: var(--default-hover);
+}
+.app .calendar__cell[data-today][data-pressed]:not([data-selected]) {
+  background: var(--dove-pressed);
 }
 .app .range-calendar__cell[data-selected][data-unavailable] .range-calendar__cell-button {
   opacity: 0.55;
@@ -270,8 +396,13 @@
 .scelte .checkbox[data-selected='true'] .checkbox__content {
   box-shadow: inset 0 0 0 2px var(--foreground);
 }
-.scelte .checkbox[data-pressed='true'] .checkbox__content {
-  background: var(--default);
+@media (hover: hover) {
+  .scelte .checkbox:hover .checkbox__content {
+    background: var(--default);
+  }
+}
+.scelte .checkbox:is(:active, [data-pressed='true']) .checkbox__content {
+  background: var(--default-hover);
 }
 .toast {
   align-items: center;
@@ -384,6 +515,15 @@
   user-select: none;
   color: var(--muted);
 }
+/* Nella ruota le righe non hanno riquadri: risponde il numero, la fascia al centro resta l’unica forma. */
+@media (hover: hover) {
+  .time-wheel__item:hover {
+    color: var(--foreground);
+  }
+}
+.time-wheel__item:active {
+  color: var(--foreground);
+}
 .time-wheel__item[data-selected='true'] {
   color: var(--foreground);
   font-weight: 800;
@@ -396,9 +536,7 @@
   flex-direction: column;
   gap: 2px;
   padding: 8px 12px 10px;
-  border-radius: var(--raggio-azione);
   box-shadow: inset 0 0 0 1px var(--field-border);
-  cursor: pointer;
 }
 .time-value[data-selected] {
   box-shadow: inset 0 0 0 2px var(--foreground);

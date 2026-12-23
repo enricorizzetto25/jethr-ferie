@@ -74,7 +74,7 @@ export function ScegliOrario({ aperto, cambia, giorno, da, a, occupate, parte, s
           className="grid grid-cols-2 gap-3"
         >
           {(['da', 'a'] as const).map((p) => (
-            <Radio key={p} value={p} className="time-value">
+            <Radio key={p} value={p} className="tocco time-value">
               <span className="text-xs text-muted">{p === 'da' ? 'Dalle' : 'Alle'}</span>
               <span className="dati dati-sm">{orario(s[p])}</span>
             </Radio>

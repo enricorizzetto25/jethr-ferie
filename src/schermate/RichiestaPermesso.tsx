@@ -136,7 +136,7 @@ function CampoDrawer({ etichetta, valore, icona, apri }: { etichetta: string; va
         aria-labelledby={`${id}-e ${id}-v`}
         aria-haspopup="dialog"
         onPress={apri}
-        className="fuoco flex min-h-12 cursor-pointer items-center justify-between gap-2 rounded-field border border-field-border bg-field px-3 text-left text-base"
+        className="fuoco tocco tocco--bianco flex min-h-12 items-center justify-between gap-2 border border-field-border px-3 text-left text-base"
       >
         <span className={valore ? '' : 'text-muted'}>{valore ?? 'Scegli'}</span>
         {icona}

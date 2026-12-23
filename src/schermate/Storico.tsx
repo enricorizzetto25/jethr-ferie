@@ -120,7 +120,7 @@ function Filtro({ nome, valori, scelti, conta, applica }: PropsFiltro) {
     <>
       <Button
         variant="outline"
-        className={scelti.length ? 'bg-dove' : ''}
+        className={scelti.length ? 'button--attivo' : ''}
         aria-label={scelti.length ? `${TITOLI[nome]}: ${scelti.map((v) => nomeValore(nome, v)).join(', ')}` : `Filtra per ${nome}`}
         onPress={() => {
           imposta(scelti)

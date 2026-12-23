@@ -83,21 +83,21 @@ export function SimulaHR() {
       <Blocco titolo="Vai a un edge case" nota="Ognuno riparte da uno scenario pulito. I codici sono quelli del file Figma.">
         <div className="flex flex-col divide-y divide-separator rounded-2xl bg-surface shadow-surface">
           {CASI.map(({ gruppo, casi }) => (
-            <Disclosure key={gruppo}>
+            <Disclosure key={gruppo} className="p-1">
               <Disclosure.Heading>
-                <Disclosure.Trigger className="flex min-h-12 w-full items-center justify-between rounded-2xl px-4 text-sm font-medium">
+                <Disclosure.Trigger className="fuoco tocco flex min-h-12 w-full items-center justify-between px-3 text-sm font-medium">
                   {gruppo}
                   <Disclosure.Indicator />
                 </Disclosure.Trigger>
               </Disclosure.Heading>
               <Disclosure.Content>
-                <ul className="pb-2">
+                <ul>
                   {casi.map((c) => (
                     <li key={c.codice}>
                       <button
                         type="button"
                         onClick={() => apri(c)}
-                        className="fuoco flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-xl px-4 text-left text-sm hover:bg-default"
+                        className="fuoco tocco flex min-h-11 w-full items-center gap-3 px-3 text-left text-sm"
                       >
                         <span className="w-11 shrink-0 text-xs font-semibold text-muted">{/^\d/.test(c.codice) ? `EC ${c.codice}` : c.codice}</span>
                         {c.nome}
@@ -247,7 +247,7 @@ function Decisione({ richiesta: r }: { richiesta: Richiesta }) {
             Respingi
           </Button>
           {!vista && (
-            <Azione className="azione-testo px-1 text-sm" onPress={() => azioneHR(r.id, { chi: 'hr', fa: 'vede' })}>
+            <Azione className="fuoco tocco-testo sottolineato -ml-2 text-sm" onPress={() => azioneHR(r.id, { chi: 'hr', fa: 'vede' })}>
               Segna come vista
             </Azione>
           )}

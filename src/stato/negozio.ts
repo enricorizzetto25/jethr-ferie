@@ -13,7 +13,7 @@ import {
   type Tipo,
 } from '../dominio/richieste'
 import type { Apertura, Contesto } from '../dominio/saldi'
-import { dopo, giornoDi, giornoDopo, istante } from './tempo'
+import { dopo, giornoDi, giornoDopo, istante, regolaOrologio } from './tempo'
 
 /**
  * Stato del prototipo, tenuto nel browser. Fa da server e da telefono:
@@ -121,6 +121,7 @@ class Negozio {
 
   constructor() {
     this.stato = leggi() ?? iniziale()
+    regolaOrologio(this.stato.adesso)
     window.addEventListener('message', (e: MessageEvent<Messaggio>) => {
       if (!e.source || e.source !== altraPagina()) return
       if (e.data?.negozio === 'cambia') this.applica(e.data.parte)
@@ -139,6 +140,7 @@ class Negozio {
     manda({ negozio: 'cambia', parte })
   }
   private applica(parte: Partial<Stato>) {
+    if (parte.adesso && parte.adesso !== this.stato.adesso) regolaOrologio(parte.adesso)
     this.stato = { ...this.stato, ...parte }
     try {
       localStorage.setItem(CHIAVE, JSON.stringify(this.stato))
