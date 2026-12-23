@@ -4,11 +4,13 @@ import { useEffect, useRef } from 'react'
 import { useStato } from '../stato/negozio'
 import { ElencoCasi } from './ElencoCasi'
 import { apriPasso, PASSI } from './racconto'
+import { useRichiudibile } from './useRichiudibile'
 
 /** La traccia di chi presenta: i passi in ordine, aperto solo quello in cui si è. */
 export function Racconto() {
   const { passo } = useStato()
   const qui = PASSI.findIndex((p) => p.id === passo)
+  const [aperto, alterna] = useRichiudibile()
   const attivo = useRef<HTMLLIElement>(null)
   useEffect(() => {
     attivo.current?.scrollIntoView({ block: 'nearest' })
@@ -33,17 +35,17 @@ export function Racconto() {
             <button
               type="button"
               aria-current={i === qui ? 'step' : undefined}
-              aria-expanded={i === qui}
-              onClick={() => apriPasso(p)}
+              aria-expanded={i === qui && aperto}
+              onClick={() => (i === qui ? alterna() : apriPasso(p))}
               className="fuoco tocco flex min-h-11 w-full items-center gap-3 px-3 text-left text-base"
             >
               <span aria-hidden className="dati dati-sm w-4 shrink-0">
                 {i + 1}
               </span>
               <span className="flex-1">{p.titolo}</span>
-              <ChevronRight aria-hidden width={16} height={16} className="freccia" data-expanded={i === qui} />
+              <ChevronRight aria-hidden width={16} height={16} className="freccia" data-expanded={i === qui && aperto} />
             </button>
-            {i === qui && (
+            {i === qui && aperto && (
               <>
                 <div className="flex flex-col gap-3 pr-3 pb-3 pl-10 text-sm">
                   <p>{p.telefono}</p>
