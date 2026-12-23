@@ -113,6 +113,10 @@ export const nomeStato: Record<Stato, string> = {
 /** Etichetta intera del brief, in S05 e S06. */
 export const nomeStatoEsteso = (s: Stato) => (s === 'in-attesa' ? 'In attesa di approvazione' : nomeStato[s])
 
+/** «Restano 16,5 giorni», «Resta 1 h»; sotto zero il segno dice già tutto. */
+export const quantoResta = (tipo: Tipo, n: number) =>
+  n < 0 ? quanto(tipo, n) : `${n === (tipo === 'ferie' ? 1 : 60) ? 'Resta' : 'Restano'} ${quanto(tipo, n)}`
+
 export const restano = (n: number) => (n === 1 ? 'ne resta 1' : `ne restano ${numero(n)}`)
 
 export { annoDi, giorniTra }

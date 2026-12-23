@@ -2,7 +2,7 @@ import { primoDelMeseDopo, type Giorno } from './calendario'
 import { al, dalAl, data, del, maiuscola, nomeTipo, numero, orario, ore, periodoDi, quanto, restano } from './formato'
 import { comune, PAUSA } from './orario'
 import { conflitti, fineDi, inizioDi, type Assenza, type Conflitto, type Richiesta, type Tipo } from './richieste'
-import { conto, MATURAZIONE, movimentiFuturi, pianificati, saldoOggi, type Contesto } from './saldi'
+import { conto, MATURAZIONE, giaChiesti, movimentiFuturi, saldoOggi, type Contesto } from './saldi'
 
 export type Tono = 'vuoto' | 'conto' | 'info' | 'warning' | 'danger'
 
@@ -88,15 +88,19 @@ export function valuta({ assenza: a, tipo, c, richieste, esclusa, senzaRete, inB
 /** «Ferie del 15-19 febbraio», «Permesso dell’8 gennaio»: per le frasi che nominano una richiesta. */
 export const nominata = (a: Assenza) => `${nomeTipo(a.tipo)} ${del(inizioDi(a))}${periodoDi(a)}`
 
-/** Sotto il saldo c’è una cosa sola: quanto è già impegnato oppure, a zero, quando arriva altro. */
+/**
+ * Sotto il saldo c’è una cosa sola: quanto è già chiesto oppure, a zero, quando arriva altro.
+ * «di cui» dice che il numero sopra li comprende. Non vale oltre il saldo: lì si usano giorni che devono ancora maturare.
+ */
 export function notaSaldo(c: Contesto, tipo: Tipo): string {
-  const n = pianificati(c, tipo)
+  const n = giaChiesti(c, tipo)
+  const saldo = saldoOggi(c, tipo)
   if (n > 0) {
     const uno = tipo === 'ferie' ? n === 1 : n === 60
-    const parola = tipo === 'ferie' ? (uno ? 'pianificato' : 'pianificati') : uno ? 'pianificata' : 'pianificate'
-    return `${tipo === 'ferie' ? numero(n) : ore(n)} già ${parola}`
+    const parola = tipo === 'ferie' ? (uno ? 'chiesto' : 'chiesti') : uno ? 'chiesta' : 'chieste'
+    return `${n <= saldo ? 'di cui ' : ''}${tipo === 'ferie' ? numero(n) : ore(n)} già ${parola}`
   }
-  if (saldoOggi(c, tipo) > 0) return tipo === 'ferie' ? 'Nessun giorno pianificato' : 'Nessuna ora pianificata'
+  if (saldo > 0) return tipo === 'ferie' ? 'Nessun giorno già chiesto' : 'Nessuna ora già chiesta'
   const prossima = movimentiFuturi(c, tipo, primoDelMeseDopo(c.oggi)).find((m) => m.tipo === 'maturazione')
   return prossima ? `+${tipo === 'ferie' ? numero(MATURAZIONE.ferie) : ore(MATURAZIONE.permesso)} il ${data(prossima.data)}` : ''
 }

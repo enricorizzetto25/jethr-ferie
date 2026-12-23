@@ -71,8 +71,8 @@ export function saldoOggi(c: Contesto, tipo: Tipo): number {
   return c.apertura.residuo[tipo] + maturato - goduto
 }
 
-/** Già pianificati: in attesa e approvati che non hanno ancora toccato il saldo di oggi. */
-export const pianificati = (c: Contesto, tipo: Tipo, esclusa?: string) =>
+/** Già chiesti: in attesa e approvati che non hanno ancora toccato il saldo di oggi. */
+export const giaChiesti = (c: Contesto, tipo: Tipo, esclusa?: string) =>
   diTipo(c, tipo, esclusa)
     .filter((r) => !goduta(r, c.oggi))
     .reduce((t, r) => t + quantita(r.assenza), 0)
@@ -165,7 +165,7 @@ export function tornaPositivo(c: Contesto, tipo: Tipo): Giorno | null {
   return movimentiFuturi(c, tipo, limite).find((m) => m.saldo >= 0)?.data ?? null
 }
 
-/** Elenco di S08: tutte le assenze pianificate e almeno le prossime due maturazioni. */
+/** Elenco di S08: tutte le assenze già chieste e almeno le prossime due maturazioni. */
 export function prossimiMovimenti(c: Contesto, tipo: Tipo): MovimentoConSaldo[] {
   const ultima = diTipo(c, tipo)
     .filter((r) => !goduta(r, c.oggi))

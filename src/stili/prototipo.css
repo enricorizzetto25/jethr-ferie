@@ -1,39 +1,14 @@
 /* Pagina di presentazione del prototipo: non è una schermata dell’app. */
 
-/* In alto, sempre in vista: cos’è la pagina e dove sono gli altri materiali. */
-.testata {
-  background: var(--surface);
-  border-bottom: 1px solid var(--separator);
-}
-.testata__riga {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 24px;
-  max-width: 1296px;
-  min-height: 64px;
-  padding: 8px 24px;
-  margin-inline: auto;
-}
-.materiali {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px;
-  /* I nomi si allineano al titolo anche quando la barra va a capo. */
-  margin-inline-start: -10px;
-}
-.materiali > li:last-child {
-  margin-inline-start: 10px;
-}
 .materiale {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
-  min-height: 44px;
-  padding: 3px 10px;
+  min-height: 48px;
+  padding: 4px 10px;
+  /* Il nome si allinea al titolo, l’effetto al tocco esce di lato. */
+  margin-inline-start: -10px;
 }
 .materiale,
 .lista > li > .link {
@@ -54,62 +29,84 @@
 
 .vetrina {
   --margine: 40px;
-  --testata: 0px;
+  /* Bordo della cornice, sopra e sotto. */
+  --cornice: 20px;
+  --alto: clamp(740px, calc(100dvh - 2 * var(--margine) - var(--cornice)), 852px);
+  /* Sotto i 740 px l’app si riduce tutta insieme, come una foto: così non perde righe. */
+  --scala: clamp(0.7, tan(atan2(100dvh - 2 * var(--margine), 740px + var(--cornice))), 1);
   display: grid;
-  gap: 40px;
+  gap: 32px clamp(32px, 4vw - 8px, 56px);
   padding: var(--margine) 24px;
-  grid-template: 'testo telefono' auto 'pannello telefono' 1fr / minmax(280px, 380px) auto;
+  grid-template:
+    'titolo telefono' auto
+    'materiali telefono' auto
+    'percorso telefono' auto
+    'pannello telefono' 1fr / minmax(280px, 380px) auto;
   justify-content: center;
   align-items: start;
   max-width: 1296px;
   margin-inline: auto;
 }
+.intestazione {
+  grid-area: titolo;
+}
 .percorso {
-  grid-area: testo;
+  grid-area: percorso;
 }
-.telefono {
-  grid-area: telefono;
-  position: sticky;
-  top: calc(var(--testata) + var(--margine));
+/* Le due parti di destra, su una finestra stretta, vanno ognuna al suo posto nell’unica colonna di testo. */
+.lato {
+  display: contents;
 }
-/* Il telefono sta per intero nella finestra, con lo stesso margine sopra e sotto. */
-.telefono iframe {
-  display: block;
-  width: 393px;
-  height: min(852px, calc(100dvh - var(--testata) - 2 * var(--margine) - 20px));
-  min-height: 560px;
-  border: 10px solid var(--foreground);
-  box-sizing: content-box;
-  border-radius: 56px;
-  background: var(--background);
+.materiali {
+  grid-area: materiali;
 }
 .pannello {
   grid-area: pannello;
 }
+/* Il telefono sta per intero nella finestra, con lo stesso margine sopra e sotto. */
+.telefono {
+  grid-area: telefono;
+  position: sticky;
+  top: var(--margine);
+  width: calc((393px + var(--cornice)) * var(--scala));
+  height: calc((var(--alto) + var(--cornice)) * var(--scala));
+}
+.telefono iframe {
+  display: block;
+  width: 393px;
+  height: var(--alto);
+  scale: var(--scala);
+  transform-origin: 0 0;
+  border: calc(var(--cornice) / 2) solid var(--foreground);
+  box-sizing: content-box;
+  border-radius: 56px;
+  background: var(--background);
+}
 
-@media (min-width: 1200px) {
-  .testata {
-    position: sticky;
-    z-index: 1;
-    top: 0;
-  }
+@media (min-width: 1120px) {
   .vetrina {
-    --testata: 65px;
-    gap: clamp(32px, 4vw - 8px, 56px);
-    grid-template: 'testo telefono pannello' auto / minmax(300px, 340px) auto minmax(320px, 380px);
-    /* I bordi delle colonne sono quelli della testata. */
+    row-gap: 20px;
+    grid-template:
+      'titolo telefono lato' auto
+      'percorso telefono lato' 1fr / minmax(288px, 340px) auto minmax(300px, 380px);
     justify-content: space-between;
   }
-  .percorso {
-    position: sticky;
-    top: calc(var(--testata) + var(--margine));
-    scroll-margin-top: var(--testata);
+  .lato {
+    display: flex;
+    grid-area: lato;
+    flex-direction: column;
+    gap: 32px;
   }
 }
 /* Su un portatile gli otto passi stanno nella finestra senza scorrere. */
 @media (max-height: 900px) {
   .vetrina {
     --margine: 24px;
+  }
+}
+@media (max-height: 800px) {
+  .vetrina {
+    --margine: 16px;
   }
 }
 

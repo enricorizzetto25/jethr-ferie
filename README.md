@@ -10,7 +10,7 @@ Online: **https://jethr-ferie-t6pp.vercel.app/**
 
 | Dove | Cosa vedi |
 |---|---|
-| Computer | I materiali in alto. Sotto, il **percorso guidato** in otto passi, il telefono di Giulia e **Simula HR** |
+| Computer | Il **percorso guidato** in otto passi, il telefono di Giulia, i materiali e **Simula HR** |
 | Telefono | L'app a schermo intero. Dalla barra in alto si aprono **Guida e materiali** e **Simula HR** |
 
 I materiali sono la presentazione, le schermate, la library, la ricerca con i flussi e questo codice.

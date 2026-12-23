@@ -103,14 +103,25 @@ async function esegui({ nome, svolgi, opzioni }) {
 prova('compito 1: saldo di ferie in Assenze e nel dettaglio', async (t) => {
   await t.apri()
   await t.vede('16,5')
-  await t.vede('4 già pianificati')
-  await t.tocca(/^Ferie 16,5/, 'link')
+  await t.vede('di cui 4 già chiesti')
+  await t.tocca(/^Ferie restanti 16,5/, 'link')
   await t.vede('Saldo ferie')
   await t.vede('Come cambierà il saldo')
   await t.vede('saldo 12,5')
   await t.vede('−17,5')
   await t.p.goBack()
   await t.vede('Saldo di oggi')
+})
+
+prova('saldo: su un telefono stretto titolo e numero restano su una riga', async (t) => {
+  await t.apri('?vista=app#/assenze')
+  for (const width of [360, 375, 390]) {
+    await t.p.setViewportSize({ width, height: 740 })
+    await t.p.waitForTimeout(150)
+    const alti = await t.p.getByRole('link', { name: / restanti / }).evaluateAll((e) => e.map((x) => x.offsetHeight))
+    uguale(alti.length, 2, 'riquadri')
+    uguale(alti.every((h) => h <= 136), true, `larghezza ${width}, alti ${alti}`)
+  }
 })
 
 const chiediFebbraio = async (t) => {
@@ -135,7 +146,7 @@ prova('compito 2: ferie 15-19 febbraio, venerdì solo la mattina', async (t) => 
   // Indietro non torna al form già inviato.
   await t.p.goBack()
   await t.vede('Ferie, 15-19 febbraio')
-  await t.vede('8,5 già pianificati')
+  await t.vede('di cui 8,5 già chiesti')
 })
 
 prova('compito 3: permesso 14 gennaio dalle 14', async (t) => {
@@ -276,7 +287,7 @@ prova('EC 15: la nuova richiesta sostituisce la vecchia, che non conta nel saldo
   await t.tocca('Invia richiesta')
   await t.tocca('Torna ad Assenze')
   await t.vede('9:00-12:00, 3 h')
-  await t.vede('3 h già pianificate')
+  await t.vede('di cui 3 h già chieste')
 })
 
 prova('EC 15: l’HR approva mentre si modifica', async (t) => {
@@ -582,7 +593,7 @@ prova('percorso: ogni passo prepara il telefono', async (t) => {
     await premi(t, 'Passo successivo')
     uguale(await t.p.locator('[aria-current=step]').innerText(), passo, 'passo attivo')
   }
-  await mostra('4 già pianificati')
+  await mostra('di cui 4 già chiesti')
   await avanti('2\nChiedere le ferie')
   await avanti('3\nChiedere un permesso')
   await riga(/^Ferie, 15-19 febbraio.*In attesa/)
@@ -605,7 +616,7 @@ prova('percorso: ogni passo prepara il telefono', async (t) => {
   await controlla(t)
   // Si può tornare a un passo qualsiasi: il telefono riparte da lì.
   await premi(t, 'Chiedere le ferie')
-  await mostra('4 già pianificati')
+  await mostra('di cui 4 già chiesti')
   uguale(await telefono.getByText('Ferie, 15-19 febbraio').count(), 0, 'richieste dei passi dopo')
 }, computer)
 
@@ -656,23 +667,46 @@ const inUnaNuovaScheda = async (dentro) => {
   uguale(await dentro.getByRole('link').count(), MATERIALI.length, 'numero di link')
 }
 
-prova('materiali: su un computer sono in alto, con gli otto passi nella finestra', async (t) => {
+prova('materiali: su un portatile stanno nella finestra, con gli otto passi e tutto il telefono', async (t) => {
   await t.apri()
   await inUnaNuovaScheda(t.p.getByRole('navigation', { name: 'Materiali' }))
+  const fine = (cosa) => t.p.locator(cosa).evaluate((e) => e.getBoundingClientRect().bottom)
+  uguale((await fine('.materiali')) <= 756 && (await fine('.telefono')) <= 756, true, 'materiali e telefono')
   for (let i = 0; i < 7; i++) {
-    const fine = await t.p.locator('.percorso').evaluate((e) => e.getBoundingClientRect().bottom)
-    uguale(fine <= 756, true, `passo ${i + 1}, fine a ${fine}`)
+    const giu = await fine('.percorso')
+    uguale(giu <= 756, true, `passo ${i + 1}, fine a ${giu}`)
     await premi(t, 'Passo successivo')
   }
 }, { ...computer, viewport: { width: 1440, height: 756 } })
 
 prova('materiali: la pagina non esce dalla finestra a nessuna larghezza', async (t) => {
   await t.apri()
-  for (const width of [760, 1024, 1199, 1200, 1280, 1920]) {
+  for (const width of [760, 1024, 1119, 1120, 1280, 1920]) {
     await t.p.setViewportSize({ width, height: 800 })
     await t.p.waitForTimeout(150)
     uguale(await t.p.evaluate(() => document.documentElement.scrollWidth), width, `larghezza ${width}`)
   }
+}, computer)
+
+prova('telefono: in una finestra bassa si riduce tutto insieme, con le stesse righe', async (t) => {
+  await t.apri()
+  const app = () => t.p.locator('iframe').evaluate((e) => [e.contentWindow.innerWidth, e.contentWindow.innerHeight].join('x'))
+  const alto = () => t.p.locator('.telefono').evaluate((e) => Math.round(e.getBoundingClientRect().height))
+  for (const [height, dentro, fuori] of [[1000, '393x852', 872], [820, '393x752', 772], [756, '393x740', 724], [640, '393x740', 608]]) {
+    await t.p.setViewportSize({ width: 1440, height })
+    await t.p.waitForTimeout(150)
+    uguale(await app(), dentro, `app in una finestra di ${height}`)
+    uguale(await alto(), fuori, `telefono in una finestra di ${height}`)
+  }
+  // Con il mouse vero: dentro un riquadro ridotto Playwright sbaglia il punto da premere.
+  const punto = await t.p.locator('iframe').evaluate((e) => {
+    const bordo = e.getBoundingClientRect()
+    const scala = bordo.width / e.offsetWidth
+    const b = e.contentDocument.querySelector('.button--primary').getBoundingClientRect()
+    return [bordo.x + (e.clientLeft + b.x + b.width / 2) * scala, bordo.y + (e.clientTop + b.y + b.height / 2) * scala]
+  })
+  await t.p.mouse.click(...punto)
+  await t.p.frameLocator('iframe').getByRole('dialog').getByText('di cui 4 già chiesti').waitFor()
 }, computer)
 
 prova('materiali: su un telefono si aprono dalla barra, insieme al percorso', async (t) => {

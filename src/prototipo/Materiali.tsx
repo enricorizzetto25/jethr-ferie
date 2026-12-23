@@ -14,11 +14,18 @@ function Esterno({ url, className, children }: { url: string; className: string;
 
 const Freccia = () => <Link.Icon aria-hidden className="freccia-esterna" />
 
-/** Su un computer: sempre in alto, con la presentazione in evidenza. */
-export function BarraMateriali() {
+/** Su un computer: la presentazione in evidenza e, sotto, i file su due colonne. */
+export function Materiali() {
   return (
-    <nav aria-label="Materiali">
-      <ul className="materiali">
+    <nav aria-labelledby="materiali" className="materiali">
+      <h2 id="materiali" className="dati dati-sm pb-3">
+        Materiali
+      </h2>
+      <Esterno url={PRESENTAZIONE.url} className={buttonVariants({ fullWidth: true, className: 'no-underline' })}>
+        {PRESENTAZIONE.nome}
+        <Freccia />
+      </Esterno>
+      <ul className="grid grid-cols-2 gap-x-2 pt-2">
         {FILE.map((m) => (
           <li key={m.nome}>
             <Esterno url={m.url} className="materiale fuoco tocco">
@@ -30,12 +37,6 @@ export function BarraMateriali() {
             </Esterno>
           </li>
         ))}
-        <li>
-          <Esterno url={PRESENTAZIONE.url} className={buttonVariants({ className: 'no-underline' })}>
-            {PRESENTAZIONE.nome}
-            <Freccia />
-          </Esterno>
-        </li>
       </ul>
     </nav>
   )

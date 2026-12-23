@@ -1,7 +1,7 @@
 import { ChevronRight } from '@gravity-ui/icons'
 import { Button } from 'react-aria-components'
 import { Foglio } from '../componenti/Foglio'
-import { quanto } from '../dominio/formato'
+import { quantoResta } from '../dominio/formato'
 import type { Tipo } from '../dominio/richieste'
 import { saldoOggi } from '../dominio/saldi'
 import { apriModulo, contestoTelefono, moduloVuoto, useStato } from '../stato/negozio'
@@ -35,7 +35,7 @@ export function NuovaRichiesta({ aperto, cambia }: { aperto: boolean; cambia: (a
                 </span>
                 {!spento && (
                   <span className="text-right">
-                    <span className="block text-sm font-semibold">{quanto(tipo, saldoOggi(c, tipo))}</span>
+                    <span className="block text-sm font-semibold">{quantoResta(tipo, saldoOggi(c, tipo))}</span>
                     <span className="block text-xs text-muted">{notaSaldo(c, tipo)}</span>
                   </span>
                 )}

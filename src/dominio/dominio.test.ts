@@ -4,7 +4,7 @@ import { eLavorativo, festivi, giorniLavorativi, pasqua, prossimoLavorativo } fr
 import { al, dalAl, dettaglio, numero, ore, periodo, riga, titolo } from './formato'
 import { fini, giornoPieno, inizi, minutiLavorativi } from './orario'
 import { applica, conflitti, inizioDi, occupateIl, puo, quantita, type Assenza, type Ferie, type Richiesta } from './richieste'
-import { conto, movimentiFuturi, pianificati, prossimiMovimenti, residuoDaUsare, righeSaldo, saldoOggi, tornaPositivo, type Contesto } from './saldi'
+import { conto, movimentiFuturi, giaChiesti, prossimiMovimenti, residuoDaUsare, righeSaldo, saldoOggi, tornaPositivo, type Contesto } from './saldi'
 
 const contesto = (id: IdScenario = 'predefinito', altre: Richiesta[] = []): Contesto => {
   const s = SCENARI[id]
@@ -62,8 +62,8 @@ describe('saldi dello scenario di base', () => {
   it('tornano con lo storico', () => {
     expect(saldoOggi(c, 'ferie')).toBe(16.5)
     expect(saldoOggi(c, 'permesso')).toBe(20.5 * 60)
-    expect(pianificati(c, 'ferie')).toBe(4)
-    expect(pianificati(c, 'permesso')).toBe(120)
+    expect(giaChiesti(c, 'ferie')).toBe(4)
+    expect(giaChiesti(c, 'permesso')).toBe(120)
     expect(righeSaldo(c, 'ferie')).toEqual({ anno: 2026, residuo: 4, maturati: 30, goduti: 17.5, oggi: 16.5 })
     expect(righeSaldo(c, 'permesso')).toEqual({ anno: 2026, residuo: 360, maturati: 84 * 60, goduti: 69.5 * 60, oggi: 1230 })
   })
@@ -111,7 +111,7 @@ describe('conto di una nuova richiesta', () => {
     expect(conto(contesto('predefinito', [vecchia]), ferie('2027-02-15', '2027-02-18'), 'vecchia').restano).toBe(13.5)
   })
   it('una bozza non impegna il saldo', () => {
-    expect(pianificati(contesto('predefinito', [richiesta(ferie('2027-02-15'), 'bozza')]), 'ferie')).toBe(4)
+    expect(giaChiesti(contesto('predefinito', [richiesta(ferie('2027-02-15'), 'bozza')]), 'ferie')).toBe(4)
   })
 })
 

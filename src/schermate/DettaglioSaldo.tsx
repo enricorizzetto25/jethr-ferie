@@ -3,7 +3,7 @@ import { Alert } from '@heroui/react'
 import type { ReactNode } from 'react'
 import { Quantita } from '../componenti/Quantita'
 import { Schermata, Sezione } from '../componenti/Schermata'
-import { data, giorni, numero, ore, periodoDi, quanto, quantoConSegno } from '../dominio/formato'
+import { al, data, giorni, numero, ore, periodoDi, quanto, quantoConSegno } from '../dominio/formato'
 import type { Tipo } from '../dominio/richieste'
 import { MATURAZIONE, prossimiMovimenti, residuoDaUsare, righeSaldo, tornaPositivo } from '../dominio/saldi'
 import { contestoTelefono, useStato } from '../stato/negozio'
@@ -22,7 +22,10 @@ export function DettaglioSaldo({ tipo }: { tipo: Tipo }) {
     <Schermata titolo={tipo === 'ferie' ? 'Saldo ferie' : 'Saldo permessi'}>
       <section aria-label="Saldo di oggi" className={`flex flex-col gap-1 rounded-2xl p-4 ${r.oggi > 0 ? 'bg-lime' : 'bg-surface shadow-surface'}`}>
         <Quantita tipo={tipo} n={r.oggi} misura="dati-2xl" />
-        <p className="text-sm">Saldo di oggi, {data(c.oggi, true)}</p>
+        <p className="text-sm">
+          {r.oggi < 0 ? 'Saldo' : tipo === 'ferie' ? 'Giorni restanti' : 'Ore restanti'} {al(c.oggi)}
+          {data(c.oggi, true)}
+        </p>
       </section>
       {residuo && (
         <Alert className="mt-3">
