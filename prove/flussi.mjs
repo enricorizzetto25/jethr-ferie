@@ -101,7 +101,7 @@ prova('compito 1: saldo di ferie in Assenze e nel dettaglio', async (t) => {
   await t.tocca(/^Ferie 16,5/, 'link')
   await t.vede('Saldo ferie')
   await t.vede('Come cambierà il saldo')
-  await t.vede('arrivi a 12,5')
+  await t.vede('saldo 12,5')
   await t.vede('−17,5')
   await t.p.goBack()
   await t.vede('Saldo di oggi')

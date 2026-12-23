@@ -76,7 +76,7 @@ export function DettaglioSaldo({ tipo }: { tipo: Tipo }) {
                   : 'Maturazione'
               }
               valore={quantoConSegno(tipo, m.quantita)}
-              sotto={`arrivi a ${breve(m.saldo)}`}
+              sotto={`saldo ${breve(m.saldo)}`}
             />
           ))}
         </Righe>
