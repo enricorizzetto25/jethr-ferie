@@ -347,6 +347,17 @@ prova('EC 23: uscire dal form e riprendere', async (t) => {
   await t.nonVede('Richiesta non inviata')
 })
 
+prova('EC 23: la X del messaggio si vede e lo chiude', async (t) => {
+  await t.apri()
+  await chiediFebbraio(t)
+  await t.tocca('Annulla')
+  await t.vede('Richiesta non inviata')
+  uguale(await t.p.locator('.toast__close-button').evaluate((e) => getComputedStyle(e).opacity), 1, 'X visibile')
+  await t.tocca('Chiudi')
+  await t.p.waitForTimeout(400)
+  await t.nonVede('Richiesta non inviata')
+})
+
 prova('EC 23: un form aperto e basta non lascia messaggi', async (t) => {
   await t.apri()
   await t.tocca('Nuova richiesta')
@@ -548,7 +559,7 @@ prova('testo 200%: scelta dell’orario', async (t) => {
   uguale(tagliati.join(' | '), '', 'testo fuori dallo schermo')
 })
 
-// Effetto al tocco: ogni elemento reagisce al puntatore e alla pressione, senza cambiare misura.
+// Effetto al tocco: ogni elemento reagisce alla pressione e solo a quella, senza cambiare misura.
 const conIlMouse = { isMobile: false, hasTouch: false }
 const apriFoglio = (nome) => (t) => t.p.getByRole('button', { name: nome }).first().click()
 const conEffetto = {
@@ -603,11 +614,11 @@ for (const [nome, [dove, prepara]] of Object.entries(conEffetto))
       await e.scrollIntoViewIfNeeded()
       const r = await e.boundingBox()
       if (!r || r.width < 8) continue
-      const scatta = async () => {
-        await p.waitForTimeout(170)
+      const scatta = async (pausa = 60) => {
+        await p.waitForTimeout(pausa)
         return (await p.screenshot({ clip: r })).toString('base64')
       }
-      const riposo = await scatta()
+      const riposo = await scatta(320)
       await p.mouse.move(r.x + r.width / 2, r.y + r.height / 2)
       const sopra = await scatta()
       await p.mouse.down()
@@ -615,12 +626,40 @@ for (const [nome, [dove, prepara]] of Object.entries(conEffetto))
       const misura = await e.boundingBox()
       await p.mouse.move(1, 1)
       await p.mouse.up()
-      if (sopra === riposo) fermi.push(`${chi}: niente con il puntatore`)
+      if (sopra !== riposo) fermi.push(`${chi}: cambia con il puntatore`)
       if (premuto === sopra) fermi.push(`${chi}: niente alla pressione`)
       if (['x', 'y', 'width', 'height'].some((k) => Math.abs(misura[k] - r[k]) > 0.1)) fermi.push(`${chi}: cambia misura`)
     }
-    uguale(fermi.join(' | '), '', 'elementi senza effetto')
+    uguale(fermi.join(' | '), '', 'effetti sbagliati')
   }, conIlMouse)
+
+prova('effetto: con il dito, anche con un tocco veloce', async (t) => {
+  await t.apri('?vista=app#/assenze')
+  const dito = await t.p.context().newCDPSession(t.p)
+  const tocco = (type, r) =>
+    dito.send('Input.dispatchTouchEvent', { type, touchPoints: r ? [{ x: r.x + r.width / 2, y: r.y + r.height / 2 }] : [] })
+  const sfondo = (e) => e.evaluate((x) => getComputedStyle(x).backgroundColor)
+
+  const riga = t.p.locator('main li a').first()
+  const spenta = await sfondo(riga)
+  await tocco('touchStart', await riga.boundingBox())
+  await t.p.waitForTimeout(200)
+  uguale(await sfondo(riga), 'rgb(230, 235, 228)', 'riga premuta')
+  await tocco('touchCancel')
+  await t.p.waitForTimeout(400)
+  uguale(await sfondo(riga), spenta, 'riga lasciata')
+
+  // Il colore sfuma dopo il tocco: chi tocca in fretta lo vede lo stesso.
+  await t.tocca('Nuova richiesta')
+  await t.tocca(/^Ferie/)
+  const freccia = t.p.locator('.range-calendar__nav-button').last()
+  const r = await freccia.boundingBox()
+  await tocco('touchStart', r)
+  await tocco('touchEnd')
+  const subito = await sfondo(freccia)
+  await t.p.waitForTimeout(400)
+  if (subito === (await sfondo(freccia))) throw new Error('il tocco veloce non si vede')
+})
 
 for (const [nome, dove] of Object.entries(schermate))
   prova(`testo 200%: ${nome}`, async (t) => {

@@ -49,7 +49,7 @@
 /* Impostazioni, non giorni: qui la scelta attiva è grigia, come i filtri. */
 .neutro .toggle-button[data-selected='true'] {
   --toggle-button-bg-selected: var(--dove);
-  --toggle-button-bg-selected-hover: var(--dove);
+  --toggle-button-bg-selected-pressed: var(--dove-pressed);
   font-weight: 600;
   padding-inline: 6px;
 }

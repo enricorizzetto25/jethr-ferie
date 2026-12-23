@@ -25,10 +25,9 @@
   width: 44px;
   padding: 0;
 }
-/* Il filtro attivo è grigio anche con il puntatore sopra: un passo più scuro, non più chiaro. */
+/* Il filtro attivo è grigio, più scuro quando lo premi. */
 .app .button--attivo {
   --button-bg: var(--dove);
-  --button-bg-hover: var(--dove-hover);
   --button-bg-pressed: var(--dove-pressed);
 }
 
@@ -37,33 +36,26 @@
  *  1. Chi ha un riquadro suo lo riempie tutto, con lo stesso raggio (.tocco).
  *  2. Una voce dentro un riquadro lascia 4 px su ogni lato: raggio 12 - 4 = 8 (.lista > .tocco).
  *  3. Un testo senza riquadro ha 8 px ai lati e 6 sopra e sotto; l’area di tocco resta 44 (.tocco-testo).
- *  4. Cambia solo il colore. Il 97% di HeroUI toglie 11 px in larghezza e 1 in altezza a un pulsante largo.
+ *  4. Arriva subito quando premi e sfuma in 300 ms quando lasci, così si vede anche con un tocco veloce.
+ *  5. Cambia solo il colore. Il 97% di HeroUI toglie 11 px in larghezza e 1 in altezza a un pulsante largo.
  */
 .app {
   -webkit-tap-highlight-color: transparent;
 }
 .tocco {
   --tocco: transparent;
-  --tocco-hover: var(--default);
   --tocco-pressed: var(--default-hover);
   border-radius: var(--raggio-azione);
   background-color: var(--tocco);
-  transition: background-color 120ms ease-out;
   cursor: pointer;
   user-select: none;
 }
 .tocco--lime {
   --tocco: var(--lime);
-  --tocco-hover: var(--accent-soft-hover);
   --tocco-pressed: var(--accent-soft-pressed);
 }
 .tocco--bianco {
   --tocco: var(--surface);
-}
-@media (hover: hover) {
-  .tocco:not(:disabled):hover {
-    background-color: var(--tocco-hover);
-  }
 }
 .tocco:not(:disabled):is(:active, [data-pressed]:not([aria-expanded='true'])) {
   background-color: var(--tocco-pressed);
@@ -97,12 +89,6 @@
   z-index: -1;
   inset: 4px 0;
   border-radius: inherit;
-  transition: background-color 120ms ease-out;
-}
-@media (hover: hover) {
-  .tocco-testo:hover::before {
-    background-color: var(--default);
-  }
 }
 .tocco-testo:is(:active, [data-pressed])::before {
   background-color: var(--default-hover);
@@ -130,14 +116,12 @@
   --button-bg-pressed: var(--danger-soft-pressed);
 }
 .app .button--outline:not(.button--attivo) {
-  --button-bg-hover: var(--default);
   --button-bg-pressed: var(--default-hover);
 }
 .app .toggle-button {
   --toggle-button-bg-pressed: var(--dove);
   --toggle-button-bg-selected-pressed: var(--accent-soft-pressed);
 }
-/* Nel kit, con il puntatore, «sopra» vince su «premuto»: qui premere si vede sempre. */
 .app .button:is(:active, [data-pressed='true']:not([aria-expanded='true'])) {
   background-color: var(--button-bg-pressed);
 }
@@ -153,8 +137,17 @@
 .app .close-button:is(:active, [data-pressed='true']) {
   background-color: var(--dove-pressed);
 }
-.app .textarea {
-  --color-field-hover: var(--default);
+.app :is(.button, .toggle-button, .close-button, .calendar__cell, .calendar__nav-button, .range-calendar__cell-button, .range-calendar__nav-button),
+.scelte .checkbox__content,
+.tocco,
+.tocco-testo::before {
+  transition: background-color 300ms ease-out;
+}
+.app :is(.button, .toggle-button, .close-button, .calendar__cell, .calendar__nav-button, .range-calendar__nav-button, .tocco):is(:active, [data-pressed='true']),
+.app .range-calendar__cell:is(:active, [data-pressed='true']) .range-calendar__cell-button,
+.scelte .checkbox:is(:active, [data-pressed='true']) .checkbox__content,
+.tocco-testo:is(:active, [data-pressed])::before {
+  transition-duration: 0s;
 }
 
 .app .card,
@@ -250,10 +243,6 @@
 .app .calendar__cell[data-today]:not([data-selected]) {
   background: var(--dove);
   color: var(--foreground);
-}
-.app .range-calendar__cell[data-today][data-hovered]:not([data-selection-start], [data-selection-end], [data-selected]) .range-calendar__cell-button,
-.app .calendar__cell[data-today][data-hovered]:not([data-selected]) {
-  background: var(--dove-hover);
 }
 .app .calendar__cell[data-pressed]:not([data-selected]) {
   background: var(--default-hover);
@@ -396,11 +385,6 @@
 .scelte .checkbox[data-selected='true'] .checkbox__content {
   box-shadow: inset 0 0 0 2px var(--foreground);
 }
-@media (hover: hover) {
-  .scelte .checkbox:hover .checkbox__content {
-    background: var(--default);
-  }
-}
 .scelte .checkbox:is(:active, [data-pressed='true']) .checkbox__content {
   background: var(--default-hover);
 }
@@ -452,10 +436,42 @@
 }
 /* L’azione sta accanto al testo, come in Figma: il messaggio copre meno elenco. */
 .toast:not(:has(.toast__indicator)) {
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+/* HeroUI mostra la X solo passando con il puntatore: sul telefono non si vedrebbe mai. */
+.toast .toast__close-button {
+  position: relative;
+  inset: auto;
+  grid-area: 1 / 3;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 999px;
+  background-color: var(--default);
+  opacity: 1;
+  pointer-events: auto;
+}
+.toast .toast__close-button::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
 }
 .toast:not(:has(.toast__indicator)) .toast__action {
   grid-area: 1 / 2;
+}
+
+.toast .toast__title {
+  line-height: 1.3;
+}
+/* Con il testo grande l’azione scende sotto: accanto non c’è più posto. */
+[data-testo-grande] .toast:not(:has(.toast__indicator)) {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+[data-testo-grande] .toast:not(:has(.toast__indicator)) .toast__close-button {
+  grid-area: 1 / 2;
+}
+[data-testo-grande] .toast:not(:has(.toast__indicator)) .toast__action {
+  grid-area: 2 / 1 / auto / span 2;
 }
 
 /* TimeWheel: cinque righe, l’orario scelto al centro. La fascia bianca resta ferma, scorre la colonna. */
@@ -516,11 +532,6 @@
   color: var(--muted);
 }
 /* Nella ruota le righe non hanno riquadri: risponde il numero, la fascia al centro resta l’unica forma. */
-@media (hover: hover) {
-  .time-wheel__item:hover {
-    color: var(--foreground);
-  }
-}
 .time-wheel__item:active {
   color: var(--foreground);
 }

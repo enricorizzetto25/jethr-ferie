@@ -25,7 +25,7 @@ export function TabBar() {
                 aria-current={qui ? 'page' : undefined}
                 className={`group fuoco tocco flex min-h-13 flex-col items-center justify-center gap-0.5 rounded-full text-xs ${qui ? 'font-bold' : 'text-muted'}`}
               >
-                <span className={`grid h-7 w-14 place-items-center rounded-full ${qui ? 'bg-dove group-active:bg-(--dove-pressed)' : ''}`}>
+                <span className={`grid h-7 w-14 place-items-center rounded-full ${qui ? 'bg-dove group-active:bg-(--dove-pressed) group-data-pressed:bg-(--dove-pressed)' : ''}`}>
                   <Icona aria-hidden width={18} height={18} />
                 </span>
                 {nome}

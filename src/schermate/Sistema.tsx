@@ -27,7 +27,7 @@ export function PermessoNotifiche({ aperto, chiudi }: { aperto: boolean; chiudi:
               <Button
                 key={String(si)}
                 onPress={() => rispondi(si)}
-                className="fuoco min-h-12 cursor-pointer rounded-[24px] bg-default px-4 text-sm font-medium hover:bg-default-hover"
+                className="fuoco tocco min-h-12 rounded-[24px] px-4 text-sm font-medium [--tocco-pressed:var(--dove)] [--tocco:var(--default)]"
               >
                 {si ? 'Consenti' : 'Non consentire'}
               </Button>
