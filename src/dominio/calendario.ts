@@ -51,7 +51,7 @@ const FISSI: [string, string, number?][] = [
 
 const memoria = new Map<number, Map<Giorno, string>>()
 
-/** Festivi nazionali italiani. Il santo patrono dipende dalla sede: è fuori dalla v1. */
+/** Festivi nazionali italiani. Il santo patrono dipende dalla sede, qui non è contato. */
 export function festivi(anno: number): Map<Giorno, string> {
   let m = memoria.get(anno)
   if (!m) {

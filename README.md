@@ -65,7 +65,7 @@ Obiettivo WCAG 2.2 AA. Verificato con prove automatiche: contrasti e nomi access
 
 ## Com'è fatto
 
-React, TypeScript, Vite e [HeroUI](https://heroui.com), lo stesso kit usato in Figma. Componenti e schermate hanno gli stessi nomi nei due posti.
+React, TypeScript, Vite e [HeroUI](https://heroui.com). HeroUI ha già la libreria di codice insieme al kit Figma: componenti e schermate hanno gli stessi nomi nei due posti, e il passaggio agli sviluppatori parte da lì.
 
 ```
 src/dominio/      regole: calendario, orario, saldi, stati, testi
@@ -79,9 +79,13 @@ prove/            prove dei flussi nel browser
 
 L'app è per il telefono, quindi i componenti rispondono solo al tocco: gli stati hover di HeroUI si tolgono in `vite.config.ts`. L'effetto segue una regola sola, scritta in cima a `src/stili/componenti.css`: chi ha un riquadro lo riempie tutto, una voce dentro un elenco lascia 4 px su ogni lato con raggio 8 (12 meno 4), un testo senza riquadro ha 8 px ai lati. Cambia il colore, mai la misura.
 
-## Cosa resta aperto
+## Limiti e prossimi passi
 
-- Non l'ha ancora provato nessuna persona, né un lettore di schermo reale. Il piano di test è in Figma, pagina 01.
-- Le prove automatiche girano solo in Chrome.
-- Il lato HR è una simulazione: serve a cambiare lo stato delle richieste, non è una proposta di schermata.
-- Le notifiche sono disegnate dentro la pagina, non arrivano dal sistema.
+Il lato HR è una simulazione: serve a cambiare lo stato delle richieste, non è una proposta di schermata. Le notifiche sono disegnate dentro la pagina, non arrivano dal sistema. I flussi sono verificati con prove automatiche in Chrome, non con VoiceOver, TalkBack e Safari.
+
+Come continuerei:
+
+- interviste a 2-3 HR sulle due assunzioni a rischio alto
+- part-time e turni con le ore del contratto, in `src/dominio/orario.ts`
+- più approvatori in sequenza, con un passaggio in più nella cronologia della richiesta
+- malattia certificata restituita al saldo
