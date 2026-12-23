@@ -1,6 +1,6 @@
 /**
- * Prova dei flussi nel browser vero: i sei compiti del piano di test, gli edge case, Indietro,
- * il testo al 200% e un controllo automatico di accessibilità.
+ * Prova dei flussi nel browser vero: i sei compiti del piano di test, gli edge case, il racconto
+ * per chi presenta, Indietro, il testo al 200% e un controllo automatico di accessibilità.
  *
  *   npm run dev          in un terminale
  *   npm run prova        in un altro (serve Chrome installato)
@@ -66,6 +66,12 @@ async function esegui({ nome, svolgi, opzioni }) {
       if (await p.getByRole('dialog', { name: 'Simula HR' }).count()) await p.goBack()
       await p.waitForTimeout(400)
     },
+    /** Connessione, testo e data stanno nel riquadro chiuso di Simula HR. */
+    condizioni: (scelta) =>
+      t.hr(async () => {
+        await t.tocca(/^Data, rete e testo/)
+        await t.tocca(scelta, 'radio')
+      }),
     /** Scorre la ruota come un dito: si muove e poi si ferma dove capita. */
     scorri: async (righe) => {
       await p.getByRole('spinbutton').evaluate((e, n) => (e.scrollTop += n * e.firstElementChild.offsetHeight + 7), righe)
@@ -182,7 +188,7 @@ prova('compito 5: l’HR respinge con un motivo e arriva la notifica', async (t)
   await t.vede('Ti avvisiamo appena risponde')
   await t.tocca('Torna ad Assenze')
   await t.hr(async () => {
-    await t.p.getByRole('button', { name: 'Respingi' }).last().tap()
+    await t.tocca('Respingi')
     await t.tocca('Respingi richiesta')
     await t.vede('Scrivi il motivo: Giulia lo legge nella richiesta.')
     await t.p.getByRole('textbox').fill('Quella settimana c’è l’inventario.')
@@ -302,7 +308,7 @@ prova('EC 18: senza rete diventa bozza e si invia dopo', async (t) => {
   await t.vede('4,5 giorni, da inviare')
   await t.foto('ec18-assenze')
   await t.nonVede('Richiesta non inviata')
-  await t.hr(() => t.tocca('Buona', 'radio'))
+  await t.condizioni('Buona')
   await t.tocca(/^Ferie, 15-19 febbraio/, 'link')
   await t.tocca('Invia richiesta')
   await t.vede('Richiesta inviata')
@@ -313,11 +319,12 @@ prova('EC 18: senza rete diventa bozza e si invia dopo', async (t) => {
 prova('EC 18: senza rete il telefono non sa ancora la risposta dell’HR', async (t) => {
   await t.apri()
   await t.hr(async () => {
+    await t.tocca(/^Data, rete e testo/)
     await t.tocca('Assente', 'radio')
     await t.tocca('Approva')
   })
   await t.p.getByRole('link', { name: /Permesso, 8 gennaio.*In attesa/ }).waitFor()
-  await t.hr(() => t.tocca('Buona', 'radio'))
+  await t.condizioni('Buona')
   await t.p.getByRole('link', { name: /Permesso, 8 gennaio.*Approvata/ }).waitFor()
 })
 
@@ -377,7 +384,7 @@ prova('S02: permessi non attivi', async (t) => {
 
 prova('S01: errore di caricamento e Riprova', async (t) => {
   await t.apri()
-  await t.hr(() => t.tocca('Errore', 'radio'))
+  await t.condizioni('Errore')
   await t.vede('Non riusciamo ad aggiornare le richieste')
   await t.foto('s01-errore')
   await t.tocca('Riprova')
@@ -549,7 +556,7 @@ prova('axe: fogli aperti', async (t) => {
 
 prova('testo 200%: scelta dell’orario', async (t) => {
   await t.apri('?caso=10')
-  await t.hr(() => t.tocca('200%', 'radio'))
+  await t.condizioni('200%')
   await t.tocca(/^Dalle/)
   await t.p.waitForTimeout(300)
   await t.foto('200-orario')
@@ -558,6 +565,62 @@ prova('testo 200%: scelta dell’orario', async (t) => {
   )
   uguale(tagliati.join(' | '), '', 'testo fuori dallo schermo')
 })
+
+// La pagina per chi presenta, su un computer.
+const computer = { viewport: { width: 1440, height: 800 }, isMobile: false, hasTouch: false }
+const premi = async (t, nome) => {
+  await t.p.getByRole('button', { name: nome }).first().click()
+  await t.p.waitForTimeout(700)
+}
+
+prova('racconto: ogni passo prepara il telefono', async (t) => {
+  await t.apri()
+  const telefono = t.p.frameLocator('iframe')
+  const mostra = (testo) => telefono.getByText(testo).first().waitFor()
+  const riga = (nome) => telefono.getByRole('link', { name: nome }).waitFor()
+  const avanti = async (passo) => {
+    await premi(t, 'Passo successivo')
+    uguale(await t.p.locator('[aria-current=step]').innerText(), passo, 'passo attivo')
+  }
+  await mostra('4 già pianificati')
+  await avanti('2\nChiedere le ferie')
+  await avanti('3\nChiedere un permesso')
+  await riga(/^Ferie, 15-19 febbraio.*In attesa/)
+  await avanti('4\nChiedere più giorni del saldo')
+  await mostra('19 giorni lavorativi, 1,5 oltre il saldo')
+  await avanti('5\nLa risposta dell’HR')
+  await riga(/^Permesso, 14 gennaio.*In attesa/)
+  await premi(t, 'Approva')
+  await mostra('Ferie approvate')
+  await avanti('6\nCambiare idea')
+  await riga(/^Ferie, 15-19 febbraio.*Approvata/)
+  await riga(/^Permesso, 8 gennaio.*In attesa/)
+  await avanti('7\nRitrovare una richiesta')
+  await telefono.getByRole('heading', { name: 'Storico' }).waitFor()
+  await avanti('8\nCasi limite')
+  await premi(t, 'Date e orari')
+  await premi(t, /Date già richieste/)
+  await mostra('Dal 28 al 31 dicembre hai ferie approvate. Scegli date che non le includono.')
+  await t.vede('Giorni non selezionabili. Se l’intervallo li attraversa, l’errore dice quali.')
+  await controlla(t)
+  // Si può tornare a un passo qualsiasi: il telefono riparte da lì.
+  await premi(t, 'Chiedere le ferie')
+  await mostra('4 già pianificati')
+  uguale(await telefono.getByText('Ferie, 15-19 febbraio').count(), 0, 'richieste dei passi dopo')
+}, computer)
+
+prova('racconto: link diretto a un passo e a un caso', async (t) => {
+  await t.apri('?passo=storico')
+  await t.p.frameLocator('iframe').getByRole('heading', { name: 'Storico' }).waitFor()
+  await t.apri('?caso=07')
+  await t.vede('Giorni non selezionabili. Se l’intervallo li attraversa, l’errore dice quali.')
+}, computer)
+
+prova('racconto: axe', async (t) => {
+  await t.apri()
+  await premi(t, /^Data, rete e testo/)
+  await controlla(t)
+}, computer)
 
 // Effetto al tocco: ogni elemento reagisce alla pressione e solo a quella, senza cambiare misura.
 const conIlMouse = { isMobile: false, hasTouch: false }
@@ -664,7 +727,7 @@ prova('effetto: con il dito, anche con un tocco veloce', async (t) => {
 for (const [nome, dove] of Object.entries(schermate))
   prova(`testo 200%: ${nome}`, async (t) => {
     await t.apri(dove)
-    await t.hr(() => t.tocca('200%', 'radio'))
+    await t.condizioni('200%')
     await t.p.waitForTimeout(300)
     await t.foto(`200-${nome}`)
     // Niente scorrimento in orizzontale e nessun testo tagliato (WCAG 1.4.4, 1.4.10).

@@ -1,5 +1,5 @@
 import { Button, Disclosure, FieldError, Label, TextArea, TextField, ToggleButton, ToggleButtonGroup } from '@heroui/react'
-import { useId, useState, type ReactNode } from 'react'
+import { useId, useState } from 'react'
 import { Button as Azione } from 'react-aria-components'
 import { StatusChip } from '../componenti/StatusChip'
 import { al, data, dataConGiorno, dettaglio, maiuscola, minutiDi, orario, quanto, titolo } from '../dominio/formato'
@@ -12,13 +12,11 @@ import {
   cambiaRete,
   contestoHR,
   impostaTesto,
-  riparti,
   useStato,
   type Rete,
   type Testo,
 } from '../stato/negozio'
 import { giornoDi } from '../stato/tempo'
-import { apriCaso, CASI, type Caso } from './casi'
 
 /**
  * Il lato che il brief non chiede di disegnare, ma senza il quale lo stato di una richiesta non cambia mai.
@@ -26,14 +24,16 @@ import { apriCaso, CASI, type Caso } from './casi'
  */
 export function SimulaHR() {
   const s = useStato()
-  const daDecidere = s.richieste.filter((r) => r.stato === 'in-attesa' || r.stato === 'annullamento-richiesto')
+  // La più recente in alto: è quella appena mandata dal telefono.
+  const daDecidere = s.richieste.filter((r) => r.stato === 'in-attesa' || r.stato === 'annullamento-richiesto').reverse()
   const oggi = giornoDi(s.adesso)
-  const apri = (c: Caso) => {
-    apriCaso(c)
-  }
   return (
     <div className="flex flex-col gap-6">
-      <Blocco titolo="Richieste da approvare" nota={daDecidere.length === 1 ? '1 in attesa' : `${daDecidere.length} in attesa`}>
+      <section className="flex flex-col gap-3">
+        <div>
+          <h3 className="titolo-sezione">Richieste da approvare</h3>
+          <p className="text-sm text-muted">{daDecidere.length} in attesa</p>
+        </div>
         {daDecidere.length === 0 ? (
           <p className="text-sm text-muted">Niente da decidere. Invia una richiesta dal telefono e la trovi qui.</p>
         ) : (
@@ -43,96 +43,55 @@ export function SimulaHR() {
             ))}
           </ul>
         )}
-      </Blocco>
+      </section>
 
-      <Blocco titolo="Data e ora" nota={`${maiuscola(dataConGiorno(oggi, true))}, ${orario(minutiDi(s.adesso))}`}>
-        <div className="flex flex-wrap gap-2">
-          <Button variant="outline" size="sm" onPress={avantiUnGiorno}>
-            Avanti di un giorno
-          </Button>
-          <Button variant="outline" size="sm" onPress={avantiUnMese}>
-            Al 1° del mese
-          </Button>
-        </div>
-      </Blocco>
-
-      <Blocco titolo="Telefono">
-        <Scelta<Rete>
-          nome="Connessione"
-          valore={s.rete}
-          opzioni={[
-            ['buona', 'Buona'],
-            ['lenta', 'Lenta'],
-            ['errore', 'Errore'],
-            ['assente', 'Assente'],
-          ]}
-          cambia={cambiaRete}
-        />
-        <Scelta<string>
-          nome="Dimensione del testo"
-          valore={String(s.testo)}
-          opzioni={[
-            ['100', '100%'],
-            ['130', '130%'],
-            ['200', '200%'],
-          ]}
-          cambia={(v) => impostaTesto(Number(v) as Testo)}
-        />
-      </Blocco>
-
-      <Blocco titolo="Vai a un edge case" nota="Ognuno riparte da uno scenario pulito. I codici sono quelli del file Figma.">
-        <div className="flex flex-col divide-y divide-separator rounded-2xl bg-surface shadow-surface">
-          {CASI.map(({ gruppo, casi }) => (
-            <Disclosure key={gruppo} className="p-1">
-              <Disclosure.Heading>
-                <Disclosure.Trigger className="fuoco tocco flex min-h-12 w-full items-center justify-between px-3 text-sm font-medium">
-                  {gruppo}
-                  <Disclosure.Indicator />
-                </Disclosure.Trigger>
-              </Disclosure.Heading>
-              <Disclosure.Content>
-                <ul>
-                  {casi.map((c) => (
-                    <li key={c.codice}>
-                      <button
-                        type="button"
-                        onClick={() => apri(c)}
-                        className="fuoco tocco flex min-h-11 w-full items-center gap-3 px-3 text-left text-sm"
-                      >
-                        <span className="w-11 shrink-0 text-xs font-semibold text-muted">{/^\d/.test(c.codice) ? `EC ${c.codice}` : c.codice}</span>
-                        {c.nome}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </Disclosure.Content>
-            </Disclosure>
-          ))}
-        </div>
-      </Blocco>
-
-      <Button
-        variant="outline"
-        fullWidth
-        onPress={() => {
-          riparti()
-        }}
-      >
-        Ricomincia da capo
-      </Button>
+      <Disclosure className="rounded-2xl bg-surface p-1 shadow-surface">
+        <Disclosure.Heading>
+          <Disclosure.Trigger className="fuoco tocco flex min-h-14 w-full items-center justify-between gap-3 px-3 py-2 text-left">
+            <span className="flex flex-col">
+              <span className="text-sm font-semibold">Data, rete e testo</span>
+              <span className="text-sm text-muted">
+                {maiuscola(dataConGiorno(oggi, true))}, {orario(minutiDi(s.adesso))}
+              </span>
+            </span>
+            <Disclosure.Indicator />
+          </Disclosure.Trigger>
+        </Disclosure.Heading>
+        <Disclosure.Content>
+          <div className="flex flex-col gap-4 px-3 pt-2 pb-3">
+            <div className="flex flex-wrap gap-2">
+              <Button variant="outline" size="sm" onPress={avantiUnGiorno}>
+                Avanti di un giorno
+              </Button>
+              <Button variant="outline" size="sm" onPress={avantiUnMese}>
+                Al 1° del mese
+              </Button>
+            </div>
+            <Scelta<Rete>
+              nome="Connessione"
+              valore={s.rete}
+              opzioni={[
+                ['buona', 'Buona'],
+                ['lenta', 'Lenta'],
+                ['errore', 'Errore'],
+                ['assente', 'Assente'],
+              ]}
+              cambia={cambiaRete}
+            />
+            <Scelta<string>
+              nome="Dimensione del testo"
+              valore={String(s.testo)}
+              opzioni={[
+                ['100', '100%'],
+                ['130', '130%'],
+                ['200', '200%'],
+              ]}
+              cambia={(v) => impostaTesto(Number(v) as Testo)}
+            />
+          </div>
+        </Disclosure.Content>
+      </Disclosure>
     </div>
-  )
-}
-
-function Blocco({ titolo, nota, children }: { titolo: string; nota?: string; children: ReactNode }) {
-  return (
-    <section className="flex flex-col gap-3">
-      <div>
-        <h3 className="titolo-sezione">{titolo}</h3>
-        {nota && <p className="text-sm text-muted">{nota}</p>}
-      </div>
-      {children}
-    </section>
   )
 }
 

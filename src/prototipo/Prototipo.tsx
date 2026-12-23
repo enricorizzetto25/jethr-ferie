@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { useCasoDaLink } from './casi'
+import { useLink } from './link'
 import { Mobile } from './Mobile'
 import { Vetrina } from './Vetrina'
 
@@ -14,6 +14,6 @@ export function Prototipo() {
     },
     () => largo.matches,
   )
-  useCasoDaLink()
+  useLink()
   return ampio ? <Vetrina /> : <Mobile />
 }

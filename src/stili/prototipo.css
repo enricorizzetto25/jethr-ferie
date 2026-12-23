@@ -1,10 +1,9 @@
 /* Pagina di presentazione del prototipo: non è una schermata dell’app. */
 .vetrina {
   display: grid;
-  gap: 32px;
-  padding: 32px 24px;
-  grid-template-columns: auto minmax(300px, 380px);
-  grid-template-areas: 'testo testo' 'telefono pannello';
+  gap: 40px;
+  padding: 40px 24px;
+  grid-template: 'testo telefono' auto 'pannello telefono' 1fr / minmax(280px, 380px) auto;
   justify-content: center;
   align-items: start;
   max-width: 1240px;
@@ -12,17 +11,17 @@
 }
 .vetrina > header {
   grid-area: testo;
-  max-width: 60ch;
 }
 .telefono {
   grid-area: telefono;
   position: sticky;
-  top: max(16px, calc(50dvh - 440px));
+  top: 40px;
 }
+/* Il telefono sta per intero nella finestra, con lo stesso margine sopra e sotto. */
 .telefono iframe {
   display: block;
   width: 393px;
-  height: min(852px, calc(100dvh - 56px));
+  height: min(852px, calc(100dvh - 100px));
   min-height: 560px;
   border: 10px solid var(--foreground);
   box-sizing: content-box;
@@ -36,14 +35,25 @@
 @media (min-width: 1140px) {
   .vetrina {
     gap: 56px;
-    padding-block: 40px;
-    grid-template-columns: minmax(260px, 320px) auto minmax(320px, 380px);
-    grid-template-areas: 'testo telefono pannello';
+    grid-template: 'testo telefono pannello' auto / minmax(280px, 340px) auto minmax(320px, 380px);
   }
   .vetrina > header {
     position: sticky;
     top: 40px;
   }
+}
+
+/* Il passo in cui sei è grigio, come ogni «dove sei» dell’app. */
+.passo {
+  border-radius: var(--raggio-riquadro);
+}
+.passo--attivo {
+  background: var(--dove);
+}
+.passo--attivo > .tocco {
+  --tocco-pressed: var(--dove-pressed);
+  border-radius: inherit;
+  font-weight: 600;
 }
 
 /* Impostazioni, non giorni: qui la scelta attiva è grigia, come i filtri. */

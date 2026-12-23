@@ -8,10 +8,12 @@ Prototipo interattivo per la design challenge di Jet HR: un dipendente chiede fe
 
 | Dove | Cosa vedi |
 |---|---|
-| Computer | Il telefono di Giulia al centro, i sei compiti del test a sinistra, **Simula HR** a destra |
+| Computer | Il telefono di Giulia al centro, il racconto in otto passi a sinistra, **Simula HR** a destra |
 | Telefono | L'app a schermo intero. **Simula HR** si apre dalla barra in alto |
 
-Con **Simula HR** approvi o respingi, cambi la connessione, ingrandisci il testo, sposti la data e apri 20 casi già pronti. Un caso si apre anche con un link: `?caso=07`.
+Ogni passo dice cosa fare sul telefono e quale scelta spiega, e prepara i dati come se i precedenti fossero già stati fatti. L'ultimo apre 20 casi limite, con la soluzione di ognuno. Un passo o un caso si aprono anche con un link: `?passo=risposta`, `?caso=07`.
+
+Con **Simula HR** approvi o respingi. In «Data, rete e testo» sposti la data, cambi la connessione e ingrandisci il testo.
 
 ```bash
 npm install
@@ -70,7 +72,7 @@ src/dominio/      regole: calendario, orario, saldi, stati, testi
 src/stato/        dati nel browser, percorsi e tasto Indietro
 src/componenti/   StatusChip, BalanceCard, RequestRow, Timeline, TimeWheel…
 src/schermate/    S01 Assenze … S08 Dettaglio saldo
-src/prototipo/    pagina di presentazione, Simula HR, casi pronti
+src/prototipo/    racconto, Simula HR, casi pronti
 src/stili/        colori e caratteri del file Figma
 prove/            prove dei flussi nel browser
 ```
