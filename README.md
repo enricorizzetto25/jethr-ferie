@@ -71,6 +71,8 @@ Obiettivo WCAG 2.2 AA. Verificato con prove automatiche: contrasti e nomi access
 
 React, TypeScript, Vite e [HeroUI](https://heroui.com). HeroUI ha già la libreria di codice e il kit Figma, con gli stessi nomi nei due posti.
 
+Ho scritto il codice con Claude Code, che per questo risulta autore dei commit.
+
 ```
 src/dominio/      regole: calendario, orario, saldi, stati, testi
 src/stato/        dati nel browser, percorsi e tasto Indietro
