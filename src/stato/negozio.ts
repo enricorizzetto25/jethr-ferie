@@ -25,7 +25,7 @@ import { dopo, giornoDi, giornoDopo, istante, regolaOrologio } from './tempo'
 export type Rete = 'buona' | 'lenta' | 'errore' | 'assente'
 export type Notifiche = 'da-chiedere' | 'attive' | 'rimandate' | 'negate'
 export type Testo = 100 | 130 | 200
-export type IdPasso = 'saldo' | 'ferie' | 'permesso' | 'oltre-il-saldo' | 'risposta' | 'cambio-idea' | 'storico' | 'casi-limite'
+export type IdPasso = 'saldo' | 'ferie' | 'permesso' | 'oltre-il-saldo' | 'risposta' | 'cambio-idea' | 'storico' | 'edge-case'
 
 interface ComuneModulo {
   nota: string
@@ -80,13 +80,13 @@ export interface Stato {
   /** Cambia a ogni ripartenza, così le schermate ripartono da zero. */
   giro: number
   prossimoId: number
-  /** Punto del racconto in cui è chi presenta: lo mostra solo la cornice. */
+  /** Passo del percorso guidato in cui si è: lo mostra solo la cornice. */
   passo: IdPasso
   /** Codice dell’edge case aperto dall’elenco. */
   caso: string | null
 }
 
-const VERSIONE = 7
+const VERSIONE = 8
 const CHIAVE = 'jethr-ferie'
 
 export function iniziale(scenario: IdScenario = 'predefinito'): Stato {

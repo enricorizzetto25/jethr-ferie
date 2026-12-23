@@ -1,6 +1,6 @@
 import { ChevronRight } from '@gravity-ui/icons'
 import { Button, Disclosure, FieldError, Label, TextArea, TextField, ToggleButton, ToggleButtonGroup } from '@heroui/react'
-import { useId, useState } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import { Button as Azione } from 'react-aria-components'
 import { StatusChip } from '../componenti/StatusChip'
 import { al, data, dataConGiorno, dettaglio, maiuscola, minutiDi, orario, quanto, titolo } from '../dominio/formato'
@@ -124,6 +124,9 @@ function Scelta<T extends string>({ nome, valore, opzioni, cambia }: { nome: str
   )
 }
 
+/** Una quantità non si spezza a fine riga: «25 h 30 min» si legge intera. */
+const Unito = ({ children }: { children: ReactNode }) => <span className="whitespace-nowrap">{children}</span>
+
 function Decisione({ richiesta: r }: { richiesta: Richiesta }) {
   const s = useStato()
   const [respinge, imposta] = useState(false)
@@ -158,7 +161,8 @@ function Decisione({ richiesta: r }: { richiesta: Richiesta }) {
             <dt className="text-xs text-muted">Saldo</dt>
             <dd>
               {maiuscola(al(g))}
-              {data(g)} {quanto(a.tipo, k.allaData)}. {oltre ? `Se approvi, ${quanto(a.tipo, -k.restano)} in anticipo.` : `Se approvi, ${quanto(a.tipo, k.restano)}.`}
+              {data(g)} <Unito>{quanto(a.tipo, k.allaData)}.</Unito> Se approvi,{' '}
+              {oltre ? <><Unito>{quanto(a.tipo, -k.restano)}</Unito> in anticipo.</> : <Unito>{quanto(a.tipo, k.restano)}.</Unito>}
             </dd>
           </div>
         )}

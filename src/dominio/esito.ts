@@ -48,7 +48,7 @@ export function valuta({ assenza: a, tipo, c, richieste, esclusa, senzaRete, inB
   if (!a)
     return ferie
       ? esito('vuoto', 'Scegli il primo e l’ultimo giorno', 'Weekend, festivi e giorni già richiesti non si possono scegliere.', false)
-      : esito('vuoto', 'Scegli dalle e alle', 'Contiamo solo le ore lavorative: la pausa non si scala dal saldo.', false)
+      : esito('vuoto', 'Scegli l’orario', 'Contiamo solo le ore lavorative: la pausa non si scala dal saldo.', false)
 
   const incroci = conflitti(a, richieste, esclusa)
   if (incroci.length) {

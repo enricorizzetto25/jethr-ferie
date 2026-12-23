@@ -1,28 +1,82 @@
 /* Pagina di presentazione del prototipo: non è una schermata dell’app. */
+
+/* In alto, sempre in vista: cos’è la pagina e dove sono gli altri materiali. */
+.testata {
+  background: var(--surface);
+  border-bottom: 1px solid var(--separator);
+}
+.testata__riga {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  max-width: 1296px;
+  min-height: 64px;
+  padding: 8px 24px;
+  margin-inline: auto;
+}
+.materiali {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  /* I nomi si allineano al titolo anche quando la barra va a capo. */
+  margin-inline-start: -10px;
+}
+.materiali > li:last-child {
+  margin-inline-start: 10px;
+}
+.materiale {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: 44px;
+  padding: 3px 10px;
+}
+.materiale,
+.lista > li > .link {
+  color: var(--foreground);
+  font-weight: 400;
+}
+/* Nel kit la freccia è un apice: qui sta sulla riga del nome. */
+.freccia-esterna[data-default-icon='true'] {
+  width: 10px;
+  height: 10px;
+  margin: 0;
+  padding: 0;
+  opacity: 1;
+}
+.button > .freccia-esterna {
+  margin-inline-start: 8px;
+}
+
 .vetrina {
   --margine: 40px;
+  --testata: 0px;
   display: grid;
   gap: 40px;
   padding: var(--margine) 24px;
   grid-template: 'testo telefono' auto 'pannello telefono' 1fr / minmax(280px, 380px) auto;
   justify-content: center;
   align-items: start;
-  max-width: 1240px;
+  max-width: 1296px;
   margin-inline: auto;
 }
-.vetrina > header {
+.percorso {
   grid-area: testo;
 }
 .telefono {
   grid-area: telefono;
   position: sticky;
-  top: var(--margine);
+  top: calc(var(--testata) + var(--margine));
 }
 /* Il telefono sta per intero nella finestra, con lo stesso margine sopra e sotto. */
 .telefono iframe {
   display: block;
   width: 393px;
-  height: min(852px, calc(100dvh - 2 * var(--margine) - 20px));
+  height: min(852px, calc(100dvh - var(--testata) - 2 * var(--margine) - 20px));
   min-height: 560px;
   border: 10px solid var(--foreground);
   box-sizing: content-box;
@@ -33,21 +87,51 @@
   grid-area: pannello;
 }
 
-@media (min-width: 1140px) {
-  .vetrina {
-    gap: 56px;
-    grid-template: 'testo telefono pannello' auto / minmax(280px, 340px) auto minmax(320px, 380px);
-  }
-  .vetrina > header {
+@media (min-width: 1200px) {
+  .testata {
     position: sticky;
-    top: var(--margine);
+    z-index: 1;
+    top: 0;
+  }
+  .vetrina {
+    --testata: 65px;
+    gap: clamp(32px, 4vw - 8px, 56px);
+    grid-template: 'testo telefono pannello' auto / minmax(300px, 340px) auto minmax(320px, 380px);
+    /* I bordi delle colonne sono quelli della testata. */
+    justify-content: space-between;
+  }
+  .percorso {
+    position: sticky;
+    top: calc(var(--testata) + var(--margine));
+    scroll-margin-top: var(--testata);
   }
 }
 /* Su un portatile gli otto passi stanno nella finestra senza scorrere. */
-@media (max-height: 840px) {
+@media (max-height: 900px) {
   .vetrina {
     --margine: 24px;
   }
+}
+
+/* Su un telefono la pagina è l’app: questa barra nera non ne fa parte. */
+.accesso {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding-inline: 12px;
+  border-radius: var(--raggio-azione);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  outline-offset: -4px;
+  cursor: pointer;
+}
+.accesso[data-pressed='true'] {
+  background: var(--accent-pressed);
+}
+.accesso:focus-visible {
+  outline-color: currentColor;
 }
 
 /* Ogni passo è un riquadro. Quello in cui sei è grigio e aperto. */

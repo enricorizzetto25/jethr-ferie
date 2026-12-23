@@ -1,6 +1,6 @@
 /**
- * Prova dei flussi nel browser vero: i sei compiti del piano di test, gli edge case, il racconto
- * per chi presenta, Indietro, il testo al 200% e un controllo automatico di accessibilità.
+ * Prova dei flussi nel browser vero: i sei compiti del piano di test, gli edge case, il percorso
+ * guidato con i materiali, Indietro, il testo al 200% e un controllo automatico di accessibilità.
  *
  *   npm run dev          in un terminale
  *   npm run prova        in un altro (serve Chrome installato)
@@ -566,14 +566,14 @@ prova('testo 200%: scelta dell’orario', async (t) => {
   uguale(tagliati.join(' | '), '', 'testo fuori dallo schermo')
 })
 
-// La pagina per chi presenta, su un computer.
+// La pagina intorno al telefono, su un computer.
 const computer = { viewport: { width: 1440, height: 800 }, isMobile: false, hasTouch: false }
 const premi = async (t, nome) => {
   await t.p.getByRole('button', { name: nome }).first().click()
   await t.p.waitForTimeout(700)
 }
 
-prova('racconto: ogni passo prepara il telefono', async (t) => {
+prova('percorso: ogni passo prepara il telefono', async (t) => {
   await t.apri()
   const telefono = t.p.frameLocator('iframe')
   const mostra = (testo) => telefono.getByText(testo).first().waitFor()
@@ -597,7 +597,7 @@ prova('racconto: ogni passo prepara il telefono', async (t) => {
   await riga(/^Permesso, 8 gennaio.*In attesa/)
   await avanti('7\nRitrovare una richiesta')
   await telefono.getByRole('heading', { name: 'Storico' }).waitFor()
-  await avanti('8\nCasi limite')
+  await avanti('8\nEdge case')
   await premi(t, 'Date e orari')
   await premi(t, /Date già richieste/)
   await mostra('Dal 28 al 31 dicembre hai ferie approvate. Scegli date che non le includono.')
@@ -609,7 +609,7 @@ prova('racconto: ogni passo prepara il telefono', async (t) => {
   uguale(await telefono.getByText('Ferie, 15-19 febbraio').count(), 0, 'richieste dei passi dopo')
 }, computer)
 
-prova('racconto: il passo e il caso aperti si richiudono senza toccare il telefono', async (t) => {
+prova('percorso: il passo e il caso aperti si richiudono senza toccare il telefono', async (t) => {
   await t.apri('?passo=ferie')
   const telefono = t.p.frameLocator('iframe')
   const attivo = t.p.locator('[aria-current=step]')
@@ -633,18 +633,66 @@ prova('racconto: il passo e il caso aperti si richiudono senza toccare il telefo
   await telefono.getByText('Dal 28 al 31 dicembre hai ferie approvate.').first().waitFor()
 }, computer)
 
-prova('racconto: link diretto a un passo e a un caso', async (t) => {
+prova('percorso: link diretto a un passo e a un caso', async (t) => {
   await t.apri('?passo=storico')
   await t.p.frameLocator('iframe').getByRole('heading', { name: 'Storico' }).waitFor()
   await t.apri('?caso=07')
   await t.vede('Giorni non selezionabili. Se l’intervallo li attraversa, l’errore dice quali.')
 }, computer)
 
-prova('racconto: axe', async (t) => {
+prova('percorso: axe', async (t) => {
   await t.apri()
   await premi(t, /^Data, rete e testo/)
   await controlla(t)
 }, computer)
+
+const MATERIALI = ['Presentazione', 'Schermate', 'Library', 'Ricerca e flussi', 'Codice']
+const inUnaNuovaScheda = async (dentro) => {
+  for (const nome of MATERIALI) {
+    const link = dentro.getByRole('link', { name: new RegExp(`^${nome}.*si apre in una nuova scheda$`) })
+    uguale(await link.getAttribute('target'), '_blank', nome)
+    uguale(/^https:\/\/(www\.figma|github)\.com\//.test(await link.getAttribute('href')), true, `indirizzo di ${nome}`)
+  }
+  uguale(await dentro.getByRole('link').count(), MATERIALI.length, 'numero di link')
+}
+
+prova('materiali: su un computer sono in alto, con gli otto passi nella finestra', async (t) => {
+  await t.apri()
+  await inUnaNuovaScheda(t.p.getByRole('navigation', { name: 'Materiali' }))
+  for (let i = 0; i < 7; i++) {
+    const fine = await t.p.locator('.percorso').evaluate((e) => e.getBoundingClientRect().bottom)
+    uguale(fine <= 756, true, `passo ${i + 1}, fine a ${fine}`)
+    await premi(t, 'Passo successivo')
+  }
+}, { ...computer, viewport: { width: 1440, height: 756 } })
+
+prova('materiali: la pagina non esce dalla finestra a nessuna larghezza', async (t) => {
+  await t.apri()
+  for (const width of [760, 1024, 1199, 1200, 1280, 1920]) {
+    await t.p.setViewportSize({ width, height: 800 })
+    await t.p.waitForTimeout(150)
+    uguale(await t.p.evaluate(() => document.documentElement.scrollWidth), width, `larghezza ${width}`)
+  }
+}, computer)
+
+prova('materiali: su un telefono si aprono dalla barra, insieme al percorso', async (t) => {
+  await t.apri()
+  await t.tocca('Guida e materiali')
+  const foglio = t.p.getByRole('dialog', { name: 'Guida e materiali' })
+  await inUnaNuovaScheda(foglio)
+  await t.tocca('Chiedere più giorni del saldo')
+  await controlla(t)
+  await t.tocca('Prova questo passo')
+  await foglio.waitFor({ state: 'detached' })
+  await t.vede('19 giorni lavorativi, 1,5 oltre il saldo')
+  // Gli edge case si aprono dall’ultimo passo.
+  await t.tocca('Guida e materiali')
+  await t.tocca('Edge case')
+  await t.tocca('Date e orari')
+  await t.tocca(/Date già richieste/)
+  await foglio.waitFor({ state: 'detached' })
+  await t.vede('Dal 28 al 31 dicembre hai ferie approvate.')
+})
 
 // Effetto al tocco: ogni elemento reagisce alla pressione e solo a quella, senza cambiare misura.
 const conIlMouse = { isMobile: false, hasTouch: false }

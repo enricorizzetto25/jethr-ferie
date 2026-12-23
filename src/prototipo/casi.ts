@@ -65,5 +65,5 @@ export const CASI: { gruppo: string; casi: Caso[] }[] = [
 ]
 
 export function apriCaso(c: Caso) {
-  riparti(c.scenario, { destinazione: c.dove, passo: 'casi-limite', caso: c.codice, ...c.stato })
+  riparti(c.scenario, { destinazione: c.dove, passo: 'edge-case', caso: c.codice, ...c.stato })
 }

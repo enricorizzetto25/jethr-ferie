@@ -10,10 +10,12 @@ Online: **https://jethr-ferie-t6pp.vercel.app/**
 
 | Dove | Cosa vedi |
 |---|---|
-| Computer | Il telefono di Giulia al centro, il racconto in otto passi a sinistra, **Simula HR** a destra |
-| Telefono | L'app a schermo intero. **Simula HR** si apre dalla barra in alto |
+| Computer | I materiali in alto. Sotto, il **percorso guidato** in otto passi, il telefono di Giulia e **Simula HR** |
+| Telefono | L'app a schermo intero. Dalla barra in alto si aprono **Guida e materiali** e **Simula HR** |
 
-Ogni passo dice cosa fare sul telefono e quale scelta spiega, e prepara i dati come se i precedenti fossero già stati fatti. L'ultimo apre 20 casi limite, con la soluzione di ognuno. Un passo o un caso si aprono anche con un link: `?passo=risposta`, `?caso=07`.
+I materiali sono la presentazione, le schermate, la library, la ricerca con i flussi e questo codice.
+
+Ogni passo dice cosa fare sul telefono e quale scelta spiega, e prepara i dati come se i precedenti fossero già stati fatti. L'ultimo apre 20 edge case, con la soluzione di ognuno. Un passo o un caso si aprono anche con un link: `?passo=risposta`, `?caso=07`.
 
 Con **Simula HR** approvi o respingi. In «Data, rete e testo» sposti la data, cambi la connessione e ingrandisci il testo.
 
@@ -28,14 +30,14 @@ npm run prova        # flussi, edge case e accessibilità in Chrome, con npm run
 
 ## Il problema
 
-Chi chiede ferie ha tre domande: quanti giorni ho, quanti me ne restano se li chiedo, mi hanno risposto. Quando l'app non risponde, la domanda arriva all'HR. In un'azienda di 20 persone l'HR spesso fa anche altro, e ogni domanda è un'interruzione.
+Chi chiede ferie vuole sapere quanti giorni ha, quanti gliene restano e se l'HR ha risposto. Se l'app non lo dice, lo chiede all'HR, che in un'azienda di 20 persone è spesso una persona sola.
 
-Le scelte che ne derivano:
+Scelte principali:
 
-- **Il conto è nella richiesta, non altrove.** Mentre scegli le date leggi «4,5 giorni lavorativi, ne restano 13», calcolati sul saldo che avrai quel giorno.
-- **Una schermata sola, senza passo di conferma.** Il riepilogo resta sopra il pulsante di invio, e una richiesta in attesa si annulla subito.
-- **Oltre il saldo l'app avvisa e non blocca.** Decide l'HR, che vede lo stesso conto.
-- **Gli errori si evitano prima.** Weekend, festivi e giorni già richiesti non si possono scegliere.
+- **Conto nel form.** Mentre scegli le date leggi «4,5 giorni lavorativi, ne restano 13», calcolati sul saldo che avrai quel giorno.
+- **Una schermata sola.** Il riepilogo resta sopra il pulsante di invio. Una richiesta in attesa si annulla subito.
+- **Avviso oltre il saldo.** La richiesta parte lo stesso e decide l'HR, che vede lo stesso conto.
+- **Giorni non selezionabili.** Weekend, festivi e giorni già richiesti.
 
 ## Assunzioni
 
@@ -53,13 +55,13 @@ L'elenco completo, con il modo di verificarle, è nel file Figma, pagina 01 Razi
 
 ## Edge case
 
-I codici EC sono quelli del file Figma, pagina 05. Nel prototipo se ne possono aprire 18 su 24, più due nati costruendolo.
+I codici EC sono quelli del file Figma, pagina 05. Nel prototipo se ne aprono 19 su 25, più i permessi non attivi in azienda (S02).
 
-Tre regole che nei disegni non c'erano:
+Tre regole nate costruendo il prototipo:
 
-1. **Un tocco vale già un giorno.** Per un giorno solo non serve toccarlo due volte.
-2. **Una richiesta può lasciarne scoperta un'altra.** Se hai già chiesto ferie a febbraio e ne chiedi altre a gennaio, il riepilogo avvisa che a febbraio andresti oltre il saldo (EC 25).
-3. **L'HR può rispondere mentre modifichi.** L'invio si blocca e il messaggio spiega cosa fare.
+1. **Un tocco vale un giorno.** Per un giorno solo non serve toccarlo due volte.
+2. **Giorni già promessi a ferie più avanti.** Se hai chiesto ferie a febbraio e ne chiedi altre a gennaio, il riepilogo avvisa che a febbraio andresti oltre il saldo (EC 25).
+3. **Risposta dell'HR durante una modifica.** L'invio si blocca e il messaggio spiega cosa fare.
 
 ## Accessibilità
 
@@ -67,14 +69,14 @@ Obiettivo WCAG 2.2 AA. Verificato con prove automatiche: contrasti e nomi access
 
 ## Com'è fatto
 
-React, TypeScript, Vite e [HeroUI](https://heroui.com). HeroUI ha già la libreria di codice insieme al kit Figma: componenti e schermate hanno gli stessi nomi nei due posti, e il passaggio agli sviluppatori parte da lì.
+React, TypeScript, Vite e [HeroUI](https://heroui.com). HeroUI ha già la libreria di codice e il kit Figma, con gli stessi nomi nei due posti.
 
 ```
 src/dominio/      regole: calendario, orario, saldi, stati, testi
 src/stato/        dati nel browser, percorsi e tasto Indietro
 src/componenti/   StatusChip, BalanceCard, RequestRow, Timeline, TimeWheel…
 src/schermate/    S01 Assenze … S08 Dettaglio saldo
-src/prototipo/    racconto, Simula HR, casi pronti
+src/prototipo/    materiali, percorso guidato, Simula HR, edge case pronti
 src/stili/        colori e caratteri del file Figma
 prove/            prove dei flussi nel browser
 ```
@@ -83,7 +85,7 @@ L'app è per il telefono, quindi i componenti rispondono solo al tocco: gli stat
 
 ## Limiti e prossimi passi
 
-Il lato HR è una simulazione: serve a cambiare lo stato delle richieste, non è una proposta di schermata. Le notifiche sono disegnate dentro la pagina, non arrivano dal sistema. I flussi sono verificati con prove automatiche in Chrome, non con VoiceOver, TalkBack e Safari.
+Il lato HR è una simulazione e serve a cambiare lo stato delle richieste. La proposta di schermata è in Figma, pagina 06. Le notifiche sono disegnate dentro la pagina, non arrivano dal sistema. I flussi sono verificati con prove automatiche in Chrome, non con VoiceOver, TalkBack e Safari.
 
 Come continuerei:
 

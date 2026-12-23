@@ -3,7 +3,7 @@ import { applica, type Richiesta } from '../dominio/richieste'
 import { riparti, type IdPasso, type Stato } from '../stato/negozio'
 import { ferie } from './casi'
 
-/** Un passo del racconto: cosa fare sul telefono e la scelta di progetto da spiegare in quel momento. */
+/** Un passo del percorso guidato: cosa fare sul telefono e la scelta di progetto che spiega. */
 export interface Passo {
   id: IdPasso
   titolo: string
@@ -21,7 +21,7 @@ const inviata = (id: string, assenza: Richiesta['assenza']): Richiesta => ({
   eventi: [{ tipo: 'inviata', quando: INVIATA }],
 })
 
-/** Le due richieste che Giulia manda durante il racconto. */
+/** Le due richieste che Giulia manda durante il percorso. */
 const febbraio = inviata('r-1', { tipo: 'ferie', inizio: '2027-02-15', fine: '2027-02-19', primo: 'intera', ultimo: 'mattina' })
 const gennaio = inviata('r-2', { tipo: 'permesso', giorno: '2027-01-14', da: 14 * 60, a: 18 * 60 })
 
@@ -35,7 +35,7 @@ const conQueste = (...nuove: Richiesta[]): Partial<Stato> => ({
 
 /**
  * Ogni passo prepara il telefono come se i precedenti fossero già stati fatti:
- * chi presenta può saltarne uno, tornare indietro o rimediare a un errore senza ricominciare.
+ * si può saltarne uno, tornare indietro o rimediare a un errore senza ricominciare.
  */
 export const PASSI: Passo[] = [
   {
@@ -94,8 +94,8 @@ export const PASSI: Passo[] = [
     stato: { ...conQueste(approvata, gennaio), notifiche: 'attive', adesso: RISPOSTA, aggiornato: RISPOSTA },
   },
   {
-    id: 'casi-limite',
-    titolo: 'Casi limite',
+    id: 'edge-case',
+    titolo: 'Edge case',
     telefono: 'Scegli un caso: il telefono si apre già lì. I codici sono quelli del file Figma, pagina 05.',
     dove: '/assenze',
   },

@@ -1,8 +1,8 @@
 import { useEffect } from 'react'
 import { apriCaso, CASI } from './casi'
-import { apriPasso, PASSI } from './racconto'
+import { apriPasso, PASSI } from './passi'
 
-/** Link diretti: ?passo=risposta apre un passo del racconto, ?caso=07 un edge case del file Figma. */
+/** Link diretti: ?passo=risposta apre un passo del percorso, ?caso=07 un edge case del file Figma. */
 export function useLink() {
   useEffect(() => {
     const url = new URL(location.href)

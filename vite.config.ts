@@ -37,6 +37,8 @@ export default defineConfig(({ mode }) => {
     base: './',
     plugins: [react(), tailwindcss(), ...(unFile ? [viteSingleFile()] : [])],
     css: soloAlTocco,
+    // L’anteprima del link serve solo al sito.
+    publicDir: unFile ? false : 'public',
     build: { outDir: unFile ? 'dist-file' : 'dist' },
     test: { include: ['src/**/*.test.ts'] },
   }
