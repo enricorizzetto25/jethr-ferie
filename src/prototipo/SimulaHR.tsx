@@ -1,3 +1,4 @@
+import { ChevronRight } from '@gravity-ui/icons'
 import { Button, Disclosure, FieldError, Label, TextArea, TextField, ToggleButton, ToggleButtonGroup } from '@heroui/react'
 import { useId, useState } from 'react'
 import { Button as Azione } from 'react-aria-components'
@@ -54,7 +55,9 @@ export function SimulaHR() {
                 {maiuscola(dataConGiorno(oggi, true))}, {orario(minutiDi(s.adesso))}
               </span>
             </span>
-            <Disclosure.Indicator />
+            <Disclosure.Indicator className="freccia">
+              <ChevronRight />
+            </Disclosure.Indicator>
           </Disclosure.Trigger>
         </Disclosure.Heading>
         <Disclosure.Content>

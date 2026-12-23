@@ -33,6 +33,7 @@ export function Racconto() {
             <button
               type="button"
               aria-current={i === qui ? 'step' : undefined}
+              aria-expanded={i === qui}
               onClick={() => apriPasso(p)}
               className="fuoco tocco flex min-h-11 w-full items-center gap-3 px-3 text-left text-base"
             >
@@ -40,7 +41,7 @@ export function Racconto() {
                 {i + 1}
               </span>
               <span className="flex-1">{p.titolo}</span>
-              {i !== qui && <ChevronRight aria-hidden width={16} height={16} className="shrink-0" />}
+              <ChevronRight aria-hidden width={16} height={16} className="freccia" data-expanded={i === qui} />
             </button>
             {i === qui && (
               <>

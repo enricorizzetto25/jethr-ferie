@@ -50,7 +50,7 @@
   }
 }
 
-/* Ogni passo è un riquadro con la freccia, come le righe che si aprono nell’app. Quello in cui sei è grigio. */
+/* Ogni passo è un riquadro. Quello in cui sei è grigio e aperto. */
 .passo {
   border-radius: var(--raggio-riquadro);
   background: var(--surface);
@@ -66,6 +66,20 @@
 .passo--attivo > .tocco {
   --tocco-pressed: var(--dove-pressed);
   font-weight: 600;
+}
+
+/* Passi, gruppi, casi e impostazioni si aprono allo stesso modo: freccia a destra da chiusi, in giù da aperti. */
+.freccia {
+  flex-shrink: 0;
+  transition: rotate 250ms ease-out;
+}
+.freccia[data-expanded='true'] {
+  rotate: 90deg;
+}
+@media (prefers-reduced-motion: reduce) {
+  .freccia {
+    transition: none;
+  }
 }
 
 /* Impostazioni, non giorni: qui la scelta attiva è grigia, come i filtri. */

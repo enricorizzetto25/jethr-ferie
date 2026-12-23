@@ -14,7 +14,9 @@ export function ElencoCasi() {
           <Disclosure.Heading>
             <Disclosure.Trigger className="fuoco tocco flex min-h-11 w-full items-center justify-between px-3 text-sm font-medium">
               {gruppo}
-              <Disclosure.Indicator />
+              <Disclosure.Indicator className="freccia">
+                <ChevronRight />
+              </Disclosure.Indicator>
             </Disclosure.Trigger>
           </Disclosure.Heading>
           <Disclosure.Content>
@@ -24,12 +26,13 @@ export function ElencoCasi() {
                   <button
                     type="button"
                     aria-current={c.codice === caso ? 'true' : undefined}
+                    aria-expanded={c.codice === caso}
                     onClick={() => apriCaso(c)}
                     className="fuoco tocco flex min-h-11 w-full gap-2 px-3 py-3 text-left text-sm aria-[current]:font-semibold"
                   >
                     <span className="w-11 shrink-0 text-xs leading-5 font-semibold text-muted">{/^\d/.test(c.codice) ? `EC ${c.codice}` : c.codice}</span>
                     <span className="flex-1">{c.nome}</span>
-                    {c.codice !== caso && <ChevronRight aria-hidden width={16} height={16} className="mt-0.5 shrink-0" />}
+                    <ChevronRight aria-hidden width={16} height={16} className="freccia mt-0.5" data-expanded={c.codice === caso} />
                   </button>
                   {c.codice === caso && (
                     <p className="pr-3 pb-3 pl-16 text-sm">
