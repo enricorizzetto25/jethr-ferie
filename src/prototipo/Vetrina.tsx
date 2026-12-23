@@ -5,7 +5,7 @@ import { SimulaHR } from './SimulaHR'
 export function Vetrina() {
   return (
     <div className="vetrina">
-      <header className="flex flex-col gap-6">
+      <header className="flex flex-col gap-4">
         <div>
           <h1 className="dati dati-xl">Ferie e permessi</h1>
           <p className="pt-3 text-base">Giulia Conti, dipendente di un’azienda di 20 persone. Martedì 22 dicembre 2026.</p>

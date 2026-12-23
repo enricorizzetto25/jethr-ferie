@@ -1,3 +1,4 @@
+import { ChevronRight } from '@gravity-ui/icons'
 import { Disclosure, DisclosureGroup } from '@heroui/react'
 import { useStato } from '../stato/negozio'
 import { apriCaso, CASI } from './casi'
@@ -27,7 +28,8 @@ export function ElencoCasi() {
                     className="fuoco tocco flex min-h-11 w-full gap-2 px-3 py-3 text-left text-sm aria-[current]:font-semibold"
                   >
                     <span className="w-11 shrink-0 text-xs leading-5 font-semibold text-muted">{/^\d/.test(c.codice) ? `EC ${c.codice}` : c.codice}</span>
-                    {c.nome}
+                    <span className="flex-1">{c.nome}</span>
+                    {c.codice !== caso && <ChevronRight aria-hidden width={16} height={16} className="mt-0.5 shrink-0" />}
                   </button>
                   {c.codice === caso && (
                     <p className="pr-3 pb-3 pl-16 text-sm">

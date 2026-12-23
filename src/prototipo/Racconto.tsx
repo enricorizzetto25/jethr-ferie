@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight } from '@gravity-ui/icons'
+import { ArrowLeft, ArrowRight, ChevronRight } from '@gravity-ui/icons'
 import { Button } from '@heroui/react'
 import { useEffect, useRef } from 'react'
 import { useStato } from '../stato/negozio'
@@ -14,7 +14,7 @@ export function Racconto() {
     attivo.current?.scrollIntoView({ block: 'nearest' })
   }, [passo])
   return (
-    <nav aria-label="Passi" className="flex flex-col gap-4">
+    <nav aria-label="Passi" className="flex flex-col gap-3">
       {/* Sopra l’elenco: i passi hanno altezze diverse e i pulsanti non devono spostarsi sotto il puntatore. */}
       <div className="flex items-center gap-2">
         <Button isIconOnly variant="outline" aria-label="Passo precedente" isDisabled={qui === 0} onPress={() => apriPasso(PASSI[qui - 1])}>
@@ -27,7 +27,7 @@ export function Racconto() {
           Passo {qui + 1} di {PASSI.length}
         </p>
       </div>
-      <ol className="flex flex-col gap-1">
+      <ol className="flex flex-col gap-1.5">
         {PASSI.map((p, i) => (
           <li key={p.id} ref={i === qui ? attivo : null} className={i === qui ? 'passo passo--attivo' : 'passo'}>
             <button
@@ -39,11 +39,12 @@ export function Racconto() {
               <span aria-hidden className="dati dati-sm w-4 shrink-0">
                 {i + 1}
               </span>
-              {p.titolo}
+              <span className="flex-1">{p.titolo}</span>
+              {i !== qui && <ChevronRight aria-hidden width={16} height={16} className="shrink-0" />}
             </button>
             {i === qui && (
               <>
-                <div className="flex flex-col gap-3 pr-3 pb-4 pl-10 text-sm">
+                <div className="flex flex-col gap-3 pr-3 pb-3 pl-10 text-sm">
                   <p>{p.telefono}</p>
                   {p.scelta && (
                     <p className="border-t border-(--dove-pressed) pt-3">

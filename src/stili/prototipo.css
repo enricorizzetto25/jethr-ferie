@@ -1,8 +1,9 @@
 /* Pagina di presentazione del prototipo: non è una schermata dell’app. */
 .vetrina {
+  --margine: 40px;
   display: grid;
   gap: 40px;
-  padding: 40px 24px;
+  padding: var(--margine) 24px;
   grid-template: 'testo telefono' auto 'pannello telefono' 1fr / minmax(280px, 380px) auto;
   justify-content: center;
   align-items: start;
@@ -15,13 +16,13 @@
 .telefono {
   grid-area: telefono;
   position: sticky;
-  top: 40px;
+  top: var(--margine);
 }
 /* Il telefono sta per intero nella finestra, con lo stesso margine sopra e sotto. */
 .telefono iframe {
   display: block;
   width: 393px;
-  height: min(852px, calc(100dvh - 100px));
+  height: min(852px, calc(100dvh - 2 * var(--margine) - 20px));
   min-height: 560px;
   border: 10px solid var(--foreground);
   box-sizing: content-box;
@@ -39,20 +40,31 @@
   }
   .vetrina > header {
     position: sticky;
-    top: 40px;
+    top: var(--margine);
+  }
+}
+/* Su un portatile gli otto passi stanno nella finestra senza scorrere. */
+@media (max-height: 840px) {
+  .vetrina {
+    --margine: 24px;
   }
 }
 
-/* Il passo in cui sei è grigio, come ogni «dove sei» dell’app. */
+/* Ogni passo è un riquadro con la freccia, come le righe che si aprono nell’app. Quello in cui sei è grigio. */
 .passo {
   border-radius: var(--raggio-riquadro);
+  background: var(--surface);
+  box-shadow: var(--surface-shadow);
+}
+.passo > .tocco {
+  border-radius: inherit;
 }
 .passo--attivo {
   background: var(--dove);
+  box-shadow: none;
 }
 .passo--attivo > .tocco {
   --tocco-pressed: var(--dove-pressed);
-  border-radius: inherit;
   font-weight: 600;
 }
 
